@@ -110,7 +110,7 @@ async function event(type, extra = {}, signOverride = {}) {
   const anonymous = type === 'buy_clicked' || installer;
   const message = [
     `${P}-telemetry-v1`, f.event_id, f.customer_uuid, f.type, f.occurred_at,
-    anonymous ? '' : (signOverride.plan ?? f.plan ?? ''),
+    installer ? '' : (signOverride.plan ?? f.plan ?? ''), // a buy click signs its plan (empty when it has none)
     anonymous ? '' : (f.license ?? ''),
     type === 'license_key_changed' ? (f.prev_license ?? '') : '',
     ...(installer ? [f.install_kind ?? ''] : []),
@@ -130,7 +130,7 @@ check('Insights JSON asks for a login (401, or 404 when the admin login is off)'
 // 2. a realistic sequence of events, as sealed envelopes
 const oldKey = `SMOKE-${customer}-OLD`;
 const newKey = `SMOKE-${customer}-NEW`;
-const click = await event('buy_clicked');
+const click = await event('buy_clicked', { plan: 'business' });
 const activate = await event('license_activated', { plan: 'business', license: licenseHash(oldKey) });
 const steps = [
   ['buy click', click],

@@ -132,6 +132,30 @@
       },
       "message": "pinchpdf-telemetry-v1|00000000-0000-4000-8000-000000000011|3f2b8c1e-5a47-4d0e-9b6a-7c1d2e3f4a5b|uninstall|1800000011||||",
       "sig": "BHHe8x0t78ubYuyQskHelZVwR3kpliUQB7tSntA10JFQ3TkmVFmCmBkLq2d92LcZmuTm8ZXXoLARtFqG5l7wBA"
+    },
+    {
+      "name": "buy click, individual",
+      "fields": {
+        "event_id": "00000000-0000-4000-8000-000000000014",
+        "customer_uuid": "3f2b8c1e-5a47-4d0e-9b6a-7c1d2e3f4a5b",
+        "type": "buy_clicked",
+        "occurred_at": 1800000014,
+        "plan": "individual"
+      },
+      "message": "pinchpdf-telemetry-v1|00000000-0000-4000-8000-000000000014|3f2b8c1e-5a47-4d0e-9b6a-7c1d2e3f4a5b|buy_clicked|1800000014|individual||",
+      "sig": "EdhuGRzcA_7KqFejMJRa6NYQWQbgKWVUeb7upXfBMhhfhJtPIJOxGQVUzed_OiHLuQ8fumRx-sHTDD4TqRWaBQ"
+    },
+    {
+      "name": "buy click, business",
+      "fields": {
+        "event_id": "00000000-0000-4000-8000-000000000015",
+        "customer_uuid": "3f2b8c1e-5a47-4d0e-9b6a-7c1d2e3f4a5b",
+        "type": "buy_clicked",
+        "occurred_at": 1800000015,
+        "plan": "business"
+      },
+      "message": "pinchpdf-telemetry-v1|00000000-0000-4000-8000-000000000015|3f2b8c1e-5a47-4d0e-9b6a-7c1d2e3f4a5b|buy_clicked|1800000015|business||",
+      "sig": "hgMcDUQHvF07Ea9YH4zkEG0mYatVbU98WYgidusg0Xom-7vphJcWxORGd3xn9scyxXf-Rt6uJSb22reW2w_nCA"
     }
   ],
   "rejects": [
@@ -222,6 +246,30 @@
         "install_kind": "upgrade"
       },
       "sig": "jeZhEXR71d_IIx9GNV0V24QxjOhgCAbsh1wSbQRAN820fdv_XeS4iWIf9qrbn78KoUoytgE--SWOwqIOeu7RBQ"
+    },
+    {
+      "name": "buy click plan changed after signing",
+      "reason": "the signature covers the plan of a buy click too",
+      "fields": {
+        "event_id": "00000000-0000-4000-8000-000000000014",
+        "customer_uuid": "3f2b8c1e-5a47-4d0e-9b6a-7c1d2e3f4a5b",
+        "type": "buy_clicked",
+        "occurred_at": 1800000014,
+        "plan": "business"
+      },
+      "sig": "EdhuGRzcA_7KqFejMJRa6NYQWQbgKWVUeb7upXfBMhhfhJtPIJOxGQVUzed_OiHLuQ8fumRx-sHTDD4TqRWaBQ"
+    },
+    {
+      "name": "buy click plan added after signing",
+      "reason": "a buy click signed without a plan must be sent without one",
+      "fields": {
+        "event_id": "00000000-0000-4000-8000-000000000001",
+        "customer_uuid": "3f2b8c1e-5a47-4d0e-9b6a-7c1d2e3f4a5b",
+        "type": "buy_clicked",
+        "occurred_at": 1800000001,
+        "plan": "individual"
+      },
+      "sig": "0SakYMocdFKTNHNCEBYaTyMmt_RzcZjTQiqhzrqdbJFU-dB7EckkS1jk1BnkZM7mH2d9lxj0ZntD1dZZd1O0CQ"
     },
     {
       "name": "uninstall with an install kind",

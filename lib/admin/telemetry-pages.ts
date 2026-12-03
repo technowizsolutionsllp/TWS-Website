@@ -163,7 +163,20 @@ ${columnChart({
   ariaLabel: `Buy clicks by outcome per ${unit}`,
   unit: 'buy attempts',
 })}</section>
-<p class="muted">Several clicks by the same install inside one window count as one attempt. Abandoned is an upper bound: someone who bought and activated on a different install, or has not opened the app online yet, shows here until their activation arrives.</p>`;
+<p class="muted">Several clicks by the same install inside one window count as one attempt. Abandoned is an upper bound: someone who bought and activated on a different install, or has not opened the app online yet, shows here until their activation arrives.</p>
+<section class="card"><h2>Buy clicks by plan, per ${unit}</h2><p class="sub">Every click in the range (${fmtNum(d.clicks)}): ${fmtNum(d.clicks_by_plan.individual)} Individual, ${fmtNum(d.clicks_by_plan.business)} Business, ${fmtNum(d.clicks_by_plan.not_stated)} not stated. Each click counts here, also a repeat inside one attempt.</p>
+${legend([{ name: 'Individual', i: 0 }, { name: 'Business', i: 1 }, { name: 'Not stated', i: 2 }])}
+${columnChart({
+  labels: labels(d.bucket_starts),
+  series: [
+    { name: 'Individual', cls: 's0', values: d.series.clicks_individual },
+    { name: 'Business', cls: 's1', values: d.series.clicks_business },
+    { name: 'Not stated', cls: 's2', values: d.series.clicks_not_stated },
+  ],
+  ariaLabel: `Buy clicks by plan per ${unit}`,
+  unit: 'buy clicks',
+})}</section>
+<p class="muted">Not stated: clicks from app versions that did not yet report which plan's button was clicked.</p>`;
   } else if (view.tab === 'licenses') {
     const d = licensesData(events, range, now);
     const c = d.current;

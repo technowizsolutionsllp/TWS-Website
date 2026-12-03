@@ -230,7 +230,7 @@ export async function sendTelemetry(env: TrialEnv, o: TelemetryOptions) {
     o.customer,
     o.type,
     occurredAt,
-    anonymous ? '' : (o.signedOverrides?.plan ?? o.plan ?? ''),
+    installerEvent ? '' : (o.signedOverrides?.plan ?? o.plan ?? ''), // a buy click signs its plan, empty when it has none
     anonymous ? '' : (o.signedOverrides?.license ?? license ?? ''),
     o.type === 'license_key_changed' ? (prev ?? '') : '',
     ...(installerEvent ? [o.signedOverrides?.installKind ?? o.installKind ?? ''] : []),

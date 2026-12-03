@@ -50,6 +50,8 @@ describe('server against the vectors', () => {
       expect(reply.result, v.name).toEqual({ result: 'ok' });
     }
     expect(await rows('SELECT type FROM telemetry_events ORDER BY seq')).toEqual(vectors.events.map((v: { fields: { type: string } }) => ({ type: v.fields.type })));
+    // A buy click keeps the plan it was signed with; one sent without a plan (apps before this change) stores none.
+    expect(await rows("SELECT plan FROM telemetry_events WHERE type = 'buy_clicked' ORDER BY seq")).toEqual([{ plan: null }, { plan: 'individual' }, { plan: 'business' }]);
   });
 
   it('stores the license as the keyed fingerprint the vectors give (so a stored value can be reproduced)', async () => {

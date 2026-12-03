@@ -9,10 +9,12 @@
 //
 // Signed message (UTF-8), fields joined by "|", absent optional fields as the empty string:
 //   <prefix>-telemetry-v1|event_id|customer_uuid|type|occurred_at|plan|license|prev_license
-// where <prefix> is "pinchpdf" or "nodupe". install and uninstall are anonymous like buy_clicked (plan, license
-// and prev_license empty; any device signals, trial id, plan or license sent with them are ignored and not
-// stored) and carry one more field: |install_kind, which is new, upgrade or reinstall for install and empty for
-// uninstall. The same handler serves both products; each one's events go to its own database.
+// where <prefix> is "pinchpdf" or "nodupe". buy_clicked carries no license; it may carry the plan whose button
+// was clicked (individual or business), which is then signed and stored, and apps that send none sign an empty
+// plan as before. install and uninstall are anonymous (plan, license and prev_license empty; any device signals,
+// trial id, plan or license sent with them are ignored and not stored) and carry one more field: |install_kind,
+// which is new, upgrade or reinstall for install and empty for uninstall. The same handler serves both products;
+// each one's events go to its own database.
 
 import { b64urlDecode, b64urlEncode, concat, newTrialId, utf8 } from '../trial/bytes';
 import { PROTOCOL_VERSION, type RateLimiter, type TrialEnv } from '../trial/config';
@@ -109,7 +111,8 @@ async function telemetryInner(request: Request, env: TrialEnv, clock: Clock, pro
   }
   const eventType = type as EventType;
 
-  // install and uninstall come from the installer and carry no license or device: they are anonymous like buy_clicked.
+  // install and uninstall come from the installer and carry no plan, license or device. buy_clicked carries no license
+  // either, but may name the plan whose button was clicked.
   const installerEvent = eventType === 'install' || eventType === 'uninstall';
   const anonymous = eventType === 'buy_clicked' || installerEvent;
 
@@ -150,7 +153,7 @@ async function telemetryInner(request: Request, env: TrialEnv, clock: Clock, pro
       customerUuid,
       eventType,
       occurredClaim,
-      anonymous ? '' : (plan ?? ''),
+      installerEvent ? '' : (plan ?? ''),
       anonymous ? '' : (body.license as string),
       eventType === 'license_key_changed' ? (body.prev_license as string) : '',
       ...(installerEvent ? [installKind ?? ''] : []),
@@ -200,7 +203,7 @@ async function telemetryInner(request: Request, env: TrialEnv, clock: Clock, pro
       eventId,
       customerUuid,
       type: eventType,
-      plan: anonymous ? null : plan,
+      plan: installerEvent ? null : plan,
       licenseFp: anonymous ? null : await licenseFingerprint(env, licenseBytes!),
       prevLicenseFp: eventType === 'license_key_changed' ? await licenseFingerprint(env, prevBytes!) : null,
       deviceId,

@@ -19,6 +19,7 @@ Entries link to pull requests in [technowizsolutionsllp/TWS-Website](https://git
 Branch `telemetry-insights`, not yet merged or deployed.
 
 ### Added
+- **The plan of a buy click, PinchPDF and NoDupe.** `buy_clicked` on `POST /api/{pinchpdf,nodupe}/trial/v1/telemetry` may carry `plan` (`individual` or `business`, the button that was clicked). It is covered by the signature and stored. Apps that send no plan sign an empty one as before and are still accepted. The Insights Buying tab adds a "Buy clicks by plan" chart (Individual, Business, Not stated), and the Buying JSON adds `clicks`, `clicks_by_plan` and `series.clicks_*`. The shared telemetry vectors gain two buy clicks with a plan and two rejects; copy both files and their `.sha256` to the app repositories. Swagger and `docs/PINCHPDF_TELEMETRY.md` are updated. No migration: `telemetry_events.plan` already exists.
 - **Continuing a free trial on a recognised computer (trial protocol 1, revision 5), PinchPDF and NoDupe.**
   - New sealed endpoint `POST /api/{pinchpdf,nodupe}/trial/v1/lookup`: tells the app whether this computer already holds a trial (`found` with state, counts, registration date and masked email; `already_used` for a revoked trial; `none`). It writes nothing.
   - `/register` takes an optional `resume` (the support reference from `lookup`). A recognised computer whose request carries `resume` or the same email continues its trial with the stored count (`restored: true`, original id and date); another email is refused with `already_used`, the registration date and a masked name.

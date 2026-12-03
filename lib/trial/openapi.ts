@@ -145,7 +145,7 @@ function trialPaths(p: ProductSpec) {
         description:
           `${sealedNote}\n\n` +
           'One event per request, sent in the background and retried with the **same** `event_id` until answered (a repeat is ignored, so retries are safe). ' +
-          'Events: `buy_clicked`, `license_activated`, `license_deactivated`, `license_key_changed`, and from the installer `install` and `uninstall`. No name, email, raw license key or raw device value is accepted. ' +
+          'Events: `buy_clicked` (with the plan whose button was clicked, when the app sends it), `license_activated`, `license_deactivated`, `license_key_changed`, and from the installer `install` and `uninstall`. No name, email, raw license key or raw device value is accepted. ' +
           'The app signs each event with its install key; the key is bound to `customer_uuid` on first sight and later events must match it, **including the installer\'s**: the installer and the app share one install id and key. ' +
           `AAD for the request is \`POST ${base}telemetry|<kid>\`. Plaintext answer: \`TelemetryResult\`.\n\n` +
           `Events are stored in ${p.name}'s own database (\`${p.dbName}\`). \`install\` and \`uninstall\` are anonymous: any plan, license, device signals or trial id sent with them are ignored and not stored. ` +
@@ -557,7 +557,8 @@ function productSchemas(p: ProductSpec) {
       description:
         `Plaintext inside the ${p.name} \`/telemetry\` envelope. \`sig\` is Ed25519 by the install key over the UTF-8 bytes of ` +
         `\`"${prefix}-telemetry-v1|<event_id>|<customer_uuid>|<type>|<occurred_at>|<plan>|<license>|<prev_license>"\` ` +
-        'with `plan`, `license` and `prev_license` as sent (empty string when absent; always empty for `buy_clicked`, `install` and `uninstall`; `prev_license` only for `license_key_changed`). ' +
+        'with `plan`, `license` and `prev_license` as sent (empty string when absent; `license` always empty for `buy_clicked`, `install` and `uninstall`; `plan` always empty for `install` and `uninstall`; `prev_license` only for `license_key_changed`). ' +
+        'A `buy_clicked` signs the plan it sends, or an empty one when it sends none (apps before the plan was reported). ' +
         'For `install` and `uninstall` the message ends with one more field, `|<install_kind>` (`new`, `upgrade` or `reinstall` for an install, empty for an uninstall). ' +
         `\`license\` and \`prev_license\` are \`SHA-256("${prefix}-telemetry-license-v1|" || normalized key)\`; the server keys them again with its pepper.`,
       required: ['proto', 'event_id', 'customer_uuid', 'type', 'occurred_at', 'pubkey', 'sig'],
@@ -567,7 +568,10 @@ function productSchemas(p: ProductSpec) {
         customer_uuid: { type: 'string', format: 'uuid', description: 'Common reference (the install id) minted on first launch or by the installer and kept on the device. The installer and the app use the same one.' },
         type: { enum: ['buy_clicked', 'license_activated', 'license_deactivated', 'license_key_changed', 'install', 'uninstall'] },
         occurred_at: { type: 'integer', description: 'App clock, Unix seconds. Clamped to [server time - 90 days, server time].' },
-        plan: { enum: ['individual', 'business'], description: `${p.name} Individual or ${p.name} Business. Required for \`license_activated\` and \`license_key_changed\`.` },
+        plan: {
+          enum: ['individual', 'business'],
+          description: `${p.name} Individual or ${p.name} Business. Required for \`license_activated\` and \`license_key_changed\`. Optional for \`buy_clicked\`: the plan whose buy button was clicked (signed, and stored). Ignored for \`install\` and \`uninstall\`.`,
+        },
         license: b64url('License hash, 32 bytes. Required except for `buy_clicked`, `install` and `uninstall`.'),
         install_kind: { enum: ['new', 'upgrade', 'reinstall'], description: 'Required for `install`, and not allowed on any other event.' },
         prev_license: b64url('Previous license hash, 32 bytes. Required for `license_key_changed`, and different from `license`.'),
@@ -793,13 +797,22 @@ function sharedSchemas() {
         pending: { type: 'integer', description: 'Window still open.' },
         late: { type: 'integer', description: 'Abandoned attempts whose install did activate, but after the window.' },
         conversion_rate: { type: ['number', 'null'], description: 'converted / (converted + abandoned); null when neither exists yet.' },
+        clicks: { type: 'integer', description: 'Every buy click in the range (each click, also a repeat inside one attempt).' },
+        clicks_by_plan: {
+          type: 'object',
+          description: 'The clicks by the plan whose button was clicked. `not_stated`: clicks from app versions that did not report the plan.',
+          properties: { individual: { type: 'integer' }, business: { type: 'integer' }, not_stated: { type: 'integer' } },
+        },
         series: {
           type: 'object',
-          description: 'By bucket of the first click.',
+          description: '`converted`, `abandoned` and `pending` by bucket of the first click of an attempt; `clicks_*` by bucket of each click.',
           properties: {
             converted: { $ref: '#/components/schemas/InsightsSeries' },
             abandoned: { $ref: '#/components/schemas/InsightsSeries' },
             pending: { $ref: '#/components/schemas/InsightsSeries' },
+            clicks_individual: { $ref: '#/components/schemas/InsightsSeries' },
+            clicks_business: { $ref: '#/components/schemas/InsightsSeries' },
+            clicks_not_stated: { $ref: '#/components/schemas/InsightsSeries' },
           },
         },
       },

@@ -25,6 +25,20 @@ describe('/telemetry', () => {
     expect(event.received_at).toBe(NOW / SECOND);
   });
 
+  it('records the plan of a buy click when the app sends it, and refuses a plan it did not sign or does not know', async () => {
+    const a = await app();
+    expect((await sendTelemetry(e, { ...a, type: 'buy_clicked', plan: 'individual' })).reply.result).toEqual({ result: 'ok' });
+    expect((await sendTelemetry(e, { ...a, type: 'buy_clicked', plan: 'business' })).reply.result).toEqual({ result: 'ok' });
+    // signed without a plan, sent with one (and the reverse): the signature covers the plan
+    expect((await sendTelemetry(e, { ...a, type: 'buy_clicked', plan: 'business', signedOverrides: { plan: '' } })).reply.status).toBe(400);
+    expect((await sendTelemetry(e, { ...a, type: 'buy_clicked', signedOverrides: { plan: 'business' } })).reply.status).toBe(400);
+    expect((await sendTelemetry(e, { ...a, type: 'buy_clicked', overrides: { plan: 'enterprise' } })).reply.status).toBe(400);
+    expect(await rows("SELECT plan, license_fp FROM telemetry_events WHERE type = 'buy_clicked' ORDER BY seq")).toEqual([
+      { plan: 'individual', license_fp: null },
+      { plan: 'business', license_fp: null },
+    ]);
+  });
+
   it('records activation with plan, and stores only keyed hashes (no key, no raw device values)', async () => {
     const a = await app();
     const { reply } = await sendTelemetry(e, { ...a, type: 'license_activated', plan: 'business', license: 'ABCD-EFGH-SECRET-KEY' });
@@ -229,10 +243,12 @@ describe('/telemetry', () => {
       const a = await app();
       const send = (o: object) => sendTelemetry(e, { ...a, product: NODUPE, ...o } as Parameters<typeof sendTelemetry>[1]);
       expect((await send({ type: 'buy_clicked' })).reply.result).toEqual({ result: 'ok' });
+      expect((await send({ type: 'buy_clicked', plan: 'business' })).reply.result).toEqual({ result: 'ok' });
       expect((await send({ type: 'license_activated', plan: 'individual', license: 'ND-KEY-1' })).reply.result).toEqual({ result: 'ok' });
       expect((await send({ type: 'install', installKind: 'upgrade' })).reply.result).toEqual({ result: 'ok' });
       expect(await nodupe('SELECT type, plan FROM telemetry_events ORDER BY seq')).toEqual([
         { type: 'buy_clicked', plan: null },
+        { type: 'buy_clicked', plan: 'business' },
         { type: 'license_activated', plan: 'individual' },
         { type: 'install', plan: null },
       ]);
