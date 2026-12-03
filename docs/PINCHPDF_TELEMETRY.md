@@ -38,7 +38,7 @@ Never stored: name, email, raw license key, raw device values. The license key a
   "customer_uuid": "<uuid, the install id, kept on the device>",
   "type": "buy_clicked | license_activated | license_deactivated | license_key_changed | install | uninstall",
   "occurred_at": 1800000000,            // app clock, Unix seconds (server clamps to the last 90 days, never the future)
-  "plan": "individual | business",      // required for license_activated and license_key_changed
+  "plan": "individual | business",      // required for license_activated and license_key_changed; on buy_clicked, the plan whose button was clicked
   "license": "<b64url 32-byte license hash>",       // required except buy_clicked, install and uninstall
   "prev_license": "<b64url 32-byte hash>",          // license_key_changed only, must differ from license
   "install_kind": "new | upgrade | reinstall",      // install only, and required there
@@ -53,9 +53,9 @@ Never stored: name, email, raw license key, raw device values. The license key a
 
 **Signature**: over the UTF-8 bytes of
 `<product>-telemetry-v1|<event_id>|<customer_uuid>|<type>|<occurred_at>|<plan>|<license>|<prev_license>`
-using the strings exactly as sent, with an empty string for any field not sent. For `buy_clicked`, `install` and `uninstall`, plan and license are always empty; `prev_license` is only filled for `license_key_changed`. `install` and `uninstall` add one more field at the end: `|<install_kind>` (`new`, `upgrade` or `reinstall` for an install, empty for an uninstall, so the message ends with a `|`). The install key is bound to `customer_uuid` on the first event; later events from another key are refused, and nothing is written before the signature verifies.
+using the strings exactly as sent, with an empty string for any field not sent. For `buy_clicked`, `install` and `uninstall`, license is always empty; for `install` and `uninstall`, plan is always empty too. A `buy_clicked` signs the plan it sends (`individual` or `business`, the button that was clicked), or an empty plan when it sends none, which is what app versions before December 2026 do; the server accepts both; `prev_license` is only filled for `license_key_changed`. `install` and `uninstall` add one more field at the end: `|<install_kind>` (`new`, `upgrade` or `reinstall` for an install, empty for an uninstall, so the message ends with a `|`). The install key is bound to `customer_uuid` on the first event; later events from another key are refused, and nothing is written before the signature verifies.
 
-When to send: `buy_clicked` when the user clicks Buy in the app; `license_activated` after a successful activation; `license_deactivated` when the user frees the license on this device; `license_key_changed` when the user replaces the key on this device (instead of a deactivate plus an activate). Send `trial_id` on every app event if the install has registered a trial. Keep `customer_uuid` and the install key together: a reinstall that loses them is a new customer.
+When to send: `buy_clicked` when the user clicks Buy in the app, with `plan` set to the plan of that button; `license_activated` after a successful activation; `license_deactivated` when the user frees the license on this device; `license_key_changed` when the user replaces the key on this device (instead of a deactivate plus an activate). Send `trial_id` on every app event if the install has registered a trial. Keep `customer_uuid` and the install key together: a reinstall that loses them is a new customer.
 
 ### Installer events: `install` and `uninstall`
 
@@ -85,7 +85,7 @@ The app's update check (`GET /api/<product>/updates/v1/check`, see [RELEASES.md]
 ## Insights
 
 - **Tabs of `/admin/insights`**: Trials (the original page), **Buying**, **Licenses**, **Devices**, **Installs** and **Scans**. A **Product** selector (PinchPDF, NoDupe, All products) at the top picks the database: a product reads its own database, All products reads both and combines the numbers. All tabs share the page's login (`ADMIN_USER` / `ADMIN_PASSWORD`), date range (`from`, `to`, UTC days, up to 366) and day-or-week bucketing. The Buying tab adds `window` (days).
-- **Buying**: attempts per bucket as activated in time, abandoned or still open. **Licenses**: active licenses over time, and Individual vs Business. **Devices**: deactivations by what happened next, and key changes. **Installs**: installs by kind, uninstalls, and uninstalls per install.
+- **Buying**: attempts per bucket as activated in time, abandoned or still open, and every buy click by plan (Individual, Business, or not stated for clicks from app versions that did not report the plan). **Licenses**: active licenses over time, and Individual vs Business. **Devices**: deactivations by what happened next, and key changes. **Installs**: installs by kind, uninstalls, and uninstalls per install.
 - **Scans** is NoDupe only (the tab always shows NoDupe, whatever product is selected). It reads NoDupe's trials: for the trials registered in the range, the scans used per mode (Basic, Similar, Deep), how many trials used their whole allowance in each mode and in all three, and, per mode, how many trials sit at each count. The counts are the highest value each trial has reported, never lowered. Reads `NODUPE_DB`; without the binding the tab opens with a notice.
 - **JSON**: `GET /api/pinchpdf/insights/v1/{buying|licenses|devices|installs}` and `GET /api/nodupe/insights/v1/{buying|licenses|devices|installs|scans}` (`?from=&to=&window=`) return the same numbers (counts only, no identifiers), behind the same login. A bad range answers 400. Documented in Swagger.
 - The tabs open before a migration is applied, with a notice instead of an error. When one product's database is not bound, a product view answers 503 and All products shows the other with a notice.

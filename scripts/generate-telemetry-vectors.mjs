@@ -43,8 +43,9 @@ const T = 1_800_000_000;
 // "message" is built exactly as the protocol states; optional fields not sent are empty strings.
 function event(name, n, type, extra = {}) {
   const f = { event_id: uuid(n), customer_uuid: customer, type, occurred_at: T + n, ...extra };
-  // buy_clicked, install and uninstall are anonymous: plan, license and prev_license are empty. install and uninstall carry
-  // one more field, install_kind (new | upgrade | reinstall for an install, empty for an uninstall).
+  // buy_clicked, install and uninstall are anonymous: license and prev_license are empty. A buy click may name the plan
+  // whose button was clicked (empty when it does not, as apps before this change send it); install and uninstall never
+  // carry a plan, and add one more field, install_kind (new | upgrade | reinstall for an install, empty for an uninstall).
   const installer = type === 'install' || type === 'uninstall';
   const anonymous = type === 'buy_clicked' || installer;
   const message = [
@@ -53,7 +54,7 @@ function event(name, n, type, extra = {}) {
     f.customer_uuid,
     f.type,
     f.occurred_at,
-    anonymous ? '' : (f.plan ?? ''),
+    installer ? '' : (f.plan ?? ''),
     anonymous ? '' : (f.license ?? ''),
     type === 'license_key_changed' ? (f.prev_license ?? '') : '',
     ...(installer ? [f.install_kind ?? ''] : []),
@@ -72,6 +73,8 @@ const events = [
   event('install, upgrade', 9, 'install', { install_kind: 'upgrade' }),
   event('install, reinstall', 10, 'install', { install_kind: 'reinstall' }),
   event('uninstall', 11, 'uninstall'),
+  event('buy click, individual', 14, 'buy_clicked', { plan: 'individual' }),
+  event('buy click, business', 15, 'buy_clicked', { plan: 'business' }),
 ];
 
 // Events that must be refused with a plain HTTP 400 (a real app never sends them).
@@ -124,6 +127,18 @@ const rejects = [
     reason: 'the signature covers install_kind',
     fields: { ...events[5].fields, install_kind: 'upgrade' },
     sig: events[5].sig,
+  },
+  {
+    name: 'buy click plan changed after signing',
+    reason: 'the signature covers the plan of a buy click too',
+    fields: { ...events[9].fields, plan: 'business' },
+    sig: events[9].sig,
+  },
+  {
+    name: 'buy click plan added after signing',
+    reason: 'a buy click signed without a plan must be sent without one',
+    fields: { ...events[0].fields, plan: 'individual' },
+    sig: events[0].sig,
   },
   {
     name: 'uninstall with an install kind',

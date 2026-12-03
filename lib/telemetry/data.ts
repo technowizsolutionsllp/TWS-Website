@@ -4,7 +4,7 @@
 
 import type { Range } from '../admin/range';
 import { DAY, bucketIndex, bucketsFor, buyAttempts, countByBucket, deactivations, installSeries, licenseSeries, type InstallRow } from './compute';
-import type { EventRow } from './db';
+import type { EventRow, Plan } from './db';
 import { NODUPE_LIMITS } from '../trial/product';
 import type { ScanStats } from './scans';
 
@@ -32,6 +32,9 @@ export function buyingData(events: EventRow[], range: Range, windowDays: number,
   const weekly = (outcome: string) => countByBucket(attempts.filter((a) => a.outcome === outcome).map((a) => a.start), b);
   const converted = attempts.filter((a) => a.outcome === 'converted').length;
   const abandoned = attempts.filter((a) => a.outcome === 'abandoned').length;
+  // Every click in the range by the plan whose button was clicked. Apps before the plan was reported send none.
+  const clicks = events.filter((e) => e.type === 'buy_clicked' && e.occurred_at >= range.fromSec && e.occurred_at < range.toSecExclusive);
+  const clickTimes = (plan: Plan | null) => clicks.filter((e) => (e.plan ?? null) === plan).map((e) => e.occurred_at);
   return {
     range: rangeInfo(range),
     window_days: windowDays,
@@ -43,7 +46,16 @@ export function buyingData(events: EventRow[], range: Range, windowDays: number,
     pending: attempts.filter((a) => a.outcome === 'pending').length,
     late: attempts.filter((a) => a.late).length,
     conversion_rate: ratio(converted, converted + abandoned),
-    series: { converted: weekly('converted'), abandoned: weekly('abandoned'), pending: weekly('pending') },
+    clicks: clicks.length,
+    clicks_by_plan: { individual: clickTimes('individual').length, business: clickTimes('business').length, not_stated: clickTimes(null).length },
+    series: {
+      converted: weekly('converted'),
+      abandoned: weekly('abandoned'),
+      pending: weekly('pending'),
+      clicks_individual: countByBucket(clickTimes('individual'), b),
+      clicks_business: countByBucket(clickTimes('business'), b),
+      clicks_not_stated: countByBucket(clickTimes(null), b),
+    },
   };
 }
 

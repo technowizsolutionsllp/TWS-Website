@@ -38,7 +38,8 @@ function history(seed: number): EventRow[] {
   const count = 1 + Math.floor(r() * 40);
   for (let i = 0; i < count; i += 1) {
     const type = pick(TYPES);
-    const plan: Plan | null = type === 'buy_clicked' ? null : r() < 0.85 ? pick<Plan>(['individual', 'business']) : null;
+    // buy clicks: from newer apps with the plan of the button, from older ones without
+    const plan: Plan | null = r() < 0.85 ? pick<Plan>(['individual', 'business']) : null;
     const license = `L${Math.floor(r() * 6)}`;
     events.push({
       seq: i + 1,
@@ -197,6 +198,14 @@ describe('the data layer adds up', () => {
         expect(sum(b.series.pending), `seed ${seed}`).toBe(b.pending);
         expect(b.converted + b.abandoned + b.pending, `seed ${seed}`).toBe(b.attempts);
         expect(b.late, `seed ${seed}`).toBeLessThanOrEqual(b.abandoned);
+        // every click in the range is counted once, under its plan or as not stated, and a click is never fewer than attempts
+        const inRange = events.filter((e) => e.type === 'buy_clicked' && e.occurred_at >= range.fromSec && e.occurred_at < range.toSecExclusive);
+        expect(b.clicks, `seed ${seed}`).toBe(inRange.length);
+        expect(b.clicks_by_plan.individual + b.clicks_by_plan.business + b.clicks_by_plan.not_stated, `seed ${seed}`).toBe(b.clicks);
+        expect(sum(b.series.clicks_individual), `seed ${seed}`).toBe(b.clicks_by_plan.individual);
+        expect(sum(b.series.clicks_business), `seed ${seed}`).toBe(b.clicks_by_plan.business);
+        expect(sum(b.series.clicks_not_stated), `seed ${seed}`).toBe(b.clicks_by_plan.not_stated);
+        expect(b.clicks, `seed ${seed}`).toBeGreaterThanOrEqual(b.attempts);
         if (b.conversion_rate !== null) {
           expect(b.conversion_rate).toBeGreaterThanOrEqual(0);
           expect(b.conversion_rate).toBeLessThanOrEqual(1);

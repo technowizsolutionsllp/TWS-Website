@@ -133,6 +133,7 @@ describe('NoDupe telemetry vectors', () => {
     }
     expect(await nodupe('SELECT type FROM telemetry_events ORDER BY seq')).toEqual(telemetry.events.map((v: { fields: { type: string } }) => ({ type: v.fields.type })));
     expect(await nodupe("SELECT install_kind FROM telemetry_events WHERE type = 'install' ORDER BY seq")).toEqual([{ install_kind: 'new' }, { install_kind: 'upgrade' }, { install_kind: 'reinstall' }]);
+    expect(await nodupe("SELECT plan FROM telemetry_events WHERE type = 'buy_clicked' ORDER BY seq")).toEqual([{ plan: null }, { plan: 'individual' }, { plan: 'business' }]);
     const stored = (await nodupe("SELECT license_fp FROM telemetry_events WHERE type = 'license_activated' ORDER BY seq"))[0].license_fp;
     const first = telemetry.events.find((v: { name: string }) => v.name === 'activation, individual');
     expect(stored).toBe(telemetry.license_hashes.find((k: { hash: string }) => k.hash === first.fields.license).server_fingerprint_with_test_pepper);
