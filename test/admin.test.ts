@@ -238,6 +238,26 @@ describe('insights numbers', () => {
     expect(html).toContain('href="/admin/insights?product=all&from=2026-11-15&to=2026-11-21"'); // 7 day preset keeps the product
   });
 
+  it('offers the product switch on every tab, keeping the tab, range and window', async () => {
+    for (const tab of ['trials', 'buying', 'licenses', 'devices', 'installs', 'scans']) {
+      const html = await (await handleAdminInsights(get(`/admin/insights?tab=${tab}&product=nodupe&from=2026-11-01&to=2026-11-10&window=7`, good), full(), NOW)).text();
+      expect(html, tab).toContain('<label>Product</label>');
+      const links = [...html.matchAll(/<a href="(\/admin\/insights\?[^"]*)"( aria-current="true")?>(PinchPDF|NoDupe|All products)<\/a>/g)];
+      expect(links.map((m) => m[3]), tab).toEqual(['PinchPDF', 'NoDupe', 'All products']);
+      expect(links.filter((m) => m[2]).map((m) => m[3]), tab).toEqual(['NoDupe']);
+      for (const m of links) {
+        const url = new URL(m[1], 'https://x.test');
+        expect(url.searchParams.get('from'), tab).toBe('2026-11-01');
+        expect(url.searchParams.get('to'), tab).toBe('2026-11-10');
+        if (tab !== 'trials') {
+          expect(url.searchParams.get('tab'), tab).toBe(tab);
+          expect(url.searchParams.get('window'), tab).toBe('7');
+        }
+      }
+      expect(links.map((m) => new URL(m[1], 'https://x.test').searchParams.get('product')), tab).toEqual(['pinchpdf', 'nodupe', 'all']);
+    }
+  });
+
   it('reports a bad range on the page and shows the default instead', async () => {
     const response = await handleAdminInsights(get('/admin/insights?from=2026-11-10&to=2026-11-01', good), full(), NOW);
     expect(response.status).toBe(200);

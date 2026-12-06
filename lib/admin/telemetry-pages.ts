@@ -33,7 +33,12 @@ const legend = (items: { name: string; i: number }[]) => `<div class="lg">${item
 
 function controls(view: TelemetryView, today: string): string {
   const { tab, product, range, windowDays } = view;
-  const href = (from: string, to: string, window = windowDays) => `/admin/insights?tab=${tab}&product=${product}&from=${from}&to=${to}&window=${window}`;
+  const href = (from: string, to: string, window = windowDays, forProduct: ProductChoice = product) =>
+    `/admin/insights?tab=${tab}&product=${forProduct}&from=${from}&to=${to}&window=${window}`;
+  // The same Product row as the Trials tab; it keeps this tab, the range and the window.
+  const productLinks = [...PRODUCTS.map((p) => ({ id: p.id as ProductChoice, name: p.name })), { id: 'all' as ProductChoice, name: 'All products' }]
+    .map((p) => `<a href="${href(range.from, range.to, windowDays, p.id)}"${p.id === product ? ' aria-current="true"' : ''}>${esc(p.name)}</a>`)
+    .join('');
   const presets = [7, 30, 90, 365]
     .map((days) => {
       const from = dayString(dayStartMs(today) - (days - 1) * 86_400_000);
@@ -47,7 +52,8 @@ function controls(view: TelemetryView, today: string): string {
           .map((d) => `<a href="${href(range.from, range.to, d)}"${d === windowDays ? ' aria-current="true"' : ''}>${d} ${d === 1 ? 'day' : 'days'}</a>`)
           .join('')}</div></div></div>`
       : '';
-  return `<form class="bar" method="get" action="/admin/insights">
+  return `<div class="bar"><div><label>Product</label><div class="seg">${productLinks}</div></div></div>
+<form class="bar" method="get" action="/admin/insights">
 <input type="hidden" name="tab" value="${tab}"><input type="hidden" name="product" value="${esc(product)}"><input type="hidden" name="window" value="${windowDays}">
 <div><label for="from">From</label><input type="date" id="from" name="from" value="${esc(range.from)}" max="${esc(today)}" required></div>
 <div><label for="to">To</label><input type="date" id="to" name="to" value="${esc(range.to)}" max="${esc(today)}" required></div>
