@@ -273,6 +273,18 @@ h1 {
   box-shadow: 0 16px 34px rgb(35 86 217 / 20%);
 }
 
+.store-note {
+  margin: 14px 0 0;
+  color: #465568;
+  font-size: 14px;
+}
+
+.store-note a {
+  color: var(--blue);
+  font-weight: 650;
+  text-decoration: underline;
+}
+
 .button.secondary {
   border: 1px solid var(--line);
   background: #ffffff;
@@ -1634,6 +1646,13 @@ h1 {
   line-height: 1.55;
 }
 
+.final-cta-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .product-final-cta .button {
   flex: 0 0 auto;
   background: #ffffff;
@@ -2095,6 +2114,11 @@ h1 {
   .scan-mode-grid article {
     min-height: auto;
     padding: 22px;
+  }
+
+  .final-cta-actions {
+    width: 100%;
+    flex-direction: column;
   }
 
   .product-final-cta .button {

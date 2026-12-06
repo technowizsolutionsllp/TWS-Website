@@ -120,6 +120,7 @@ export function ProductMarketingPage({ product }: { product: Product }) {
       url: siteUrl,
       email: contactEmail,
     },
+    ...(product.store ? { installUrl: product.store.url, downloadUrl: product.store.url } : {}),
     offers: {
       '@type': 'Offer',
       availability: 'https://schema.org/InStock',
@@ -179,11 +180,21 @@ export function ProductMarketingPage({ product }: { product: Product }) {
             </div>
           ) : null}
           <div className="hero-actions">
-            <a className="button primary" href={primaryActionHref}>
+            {product.store ? (
+              <a className="button primary" href={product.store.url} rel="noopener">
+                Get it from Microsoft Store
+              </a>
+            ) : null}
+            <a className={`button ${product.store ? 'secondary' : 'primary'}`} href={primaryActionHref}>
               {primaryActionLabel}
             </a>
             <ContactPopup triggerLabel="Discuss this product" triggerClassName="button secondary" />
           </div>
+          {product.store ? (
+            <p className="store-note">
+              On Windows? <a href={product.store.deepLink}>Open in the Microsoft Store app</a>
+            </p>
+          ) : null}
         </div>
         <ProductVisual kind={product.visual} />
       </section>
@@ -326,7 +337,14 @@ export function ProductMarketingPage({ product }: { product: Product }) {
           <h2>{product.page.finalTitle}</h2>
           <p>{product.page.finalCopy}</p>
         </div>
-        <ContactPopup triggerLabel="Discuss this product" />
+        <div className="final-cta-actions">
+          {product.store ? (
+            <a className="button primary" href={product.store.url} rel="noopener">
+              Get it from Microsoft Store
+            </a>
+          ) : null}
+          <ContactPopup triggerLabel="Discuss this product" />
+        </div>
       </section>
       <SiteFooter />
     </main>
