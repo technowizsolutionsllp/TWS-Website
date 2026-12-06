@@ -18,6 +18,8 @@ export type Product = {
     proofLabel: string;
   };
   cta: string;
+  /** Microsoft Store listing. `url` is the web page (works in any browser); `deepLink` opens the Store app on Windows. */
+  store?: { url: string; deepLink: string };
   metrics: { label: string; value: string }[];
   highlights: string[];
   workflow: { step: string; title: string; detail: string }[];
@@ -299,6 +301,10 @@ export const products: Product[] = [
       proofLabel: 'Local preview-first compression',
     },
     cta: 'Review PinchPDF',
+    store: {
+      url: 'https://apps.microsoft.com/detail/9MV4LC02DKKF',
+      deepLink: 'ms-windows-store://pdp/?productid=9MV4LC02DKKF',
+    },
     metrics: [
       { label: 'Best for', value: 'Private PDFs and upload limits' },
       { label: 'Review model', value: 'Preview before save' },
