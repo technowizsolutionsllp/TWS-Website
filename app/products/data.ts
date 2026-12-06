@@ -72,7 +72,7 @@ export const products: Product[] = [
     icon: '/nodupe-n1c-light-bg.svg',
     seoTitle: 'NoDupe duplicate file cleaner for Windows',
     seoDescription:
-      'NoDupe helps Windows users find duplicate files, spot similar photos, audio, video, and documents, and clean file libraries with review and recovery.',
+      'NoDupe finds duplicate and similar files on Windows, merges folders with a plan you review first, and cleans with a Recycle Bin and undo safety net. Free trial.',
     keywords: [
       'NoDupe',
       'duplicate file cleaner',
@@ -80,13 +80,15 @@ export const products: Product[] = [
       'photo duplicate cleaner',
       'backup drive cleanup software',
       'file consolidation tool',
+      'find similar photos',
+      'merge folders safely',
       'safe duplicate removal',
     ],
     headline: 'Find duplicate files without turning cleanup into guesswork.',
     shortPitch:
-      'NoDupe finds exact duplicates, similar files, and deeper media or document matches so users can clean storage with more confidence.',
+      'NoDupe finds exact duplicates, similar files and edited photos, then helps you clean up or merge folders with a plan you review first.',
     longPitch:
-      'NoDupe is a Windows duplicate cleaner for real file mess: copied folders, photos, videos, music, documents, archives, old drives, and backup sprawl. It starts with fast exact duplicate detection, adds similarity checks where they help, and offers deeper analysis for harder cases.',
+      'NoDupe is a Windows duplicate cleaner for real file mess: copied folders, photos, videos, music, documents, archives, old drives, and backup sprawl. It starts with fast exact duplicate detection, adds similarity checks where they help, and offers deeper analysis for harder cases. Consolidate Folders merges backups into one library with a plan you review before anything changes.',
     moat: {
       title: 'Find duplicates, compare similar files, and clean with review.',
       detail:
@@ -102,10 +104,10 @@ export const products: Product[] = [
       { label: 'Cleanup model', value: 'Review first, recover if needed' },
     ],
     highlights: [
-      'Find byte-for-byte duplicate files quickly with Exact mode',
-      'Spot similar images, audio, and documents with Similar mode',
-      'Use Deep mode for video-frame similarity, edited document versions, and broader near-duplicate review',
-      'Review thumbnails, media previews, file details, and keep recommendations before cleanup',
+      'Find byte-for-byte duplicates fast with Exact mode, then go deeper with Similar and Deep',
+      'Spot similar and edited photos, re-encoded audio and video, and documents with the same content',
+      'Merge messy backups into one library with Consolidate Folders and a plan you review first',
+      'Review previews, file details, and keep recommendations that explain why before cleanup',
       'Clean photos, videos, music, documents, ZIP archives, junk files, and empty folders',
       'Use Recycle Bin, optional Guaranteed Undo, history, and audit logs for safer cleanup',
     ],
@@ -132,7 +134,8 @@ export const products: Product[] = [
     proof: [
       'Exact mode uses full-file matching to identify files that are truly the same.',
       'Similar mode adds visual-image, audio, and document-content matching for files that changed format, size, or encoding.',
-      'Deep mode adds video-frame similarity, edited document detection, looser near-duplicate review, and optional Photo Quality Review.',
+      'Deep mode adds video-frame similarity, edited document detection, photos that were rotated, mirrored, cropped, or straightened, looser near-duplicate review, and optional Photo Quality Review.',
+      'Edited photos are labelled Rotated, Mirrored, Cropped, Tilted, or Wider, and are never selected for deletion automatically.',
       'Keep recommendations are explained with named reasons such as better resolution, cleaner filename, larger file, older date, or path order.',
       'Cleanup uses Recycle Bin by default, optional VSS-based Guaranteed Undo, persisted history, crash diagnostics, and local action logs.',
       'Business use can include exportable audit records for delete and restore activity.',
@@ -167,8 +170,8 @@ export const products: Product[] = [
         intro:
           'NoDupe gives teams a more controlled way to review project folders, client handovers, shared drives, archived work, and repeated backups.',
         points: [
-          'Use Compare and Consolidate flows when one library needs to stay protected.',
-          'Review missing, better, duplicate, and needs-review outcomes before action.',
+          'Use Consolidate Folders to merge a library into one destination, with a plan to review before anything is copied or removed.',
+          'See what is already safe, what needs copying, and what needs a decision before action.',
           'Use local history, recovery paths, and audit exports where cleanup needs a record.',
         ],
       },
@@ -181,7 +184,7 @@ export const products: Product[] = [
         {
           title: 'Goes deeper when exact is not enough',
           detail:
-            'Similar and Deep modes help with resized images, re-encoded audio, video-frame matches, same-content documents, and edited document versions.',
+            'Similar mode helps with resized images, re-encoded audio, and same-content documents. Deep adds video-frame matches, edited document versions, and rotated, mirrored, or cropped photos.',
         },
         {
           title: 'Makes safety part of the product',
@@ -198,7 +201,7 @@ export const products: Product[] = [
         {
           title: 'Similar photos and media',
           detail:
-            'Similarity checks for images, audio, video, and media files that may have been resized, renamed, or re-encoded.',
+            'Similar mode checks images and audio that may have been resized, renamed, or re-encoded. Deep adds video clips and photos that were rotated, mirrored, cropped, or straightened.',
         },
         {
           title: 'Documents and revisions',
@@ -208,7 +211,7 @@ export const products: Product[] = [
         {
           title: 'Archives, junk, and workflows',
           detail:
-            'ZIP duplicate scanning, junk and empty-folder cleanup, Explorer integration, scheduled scans, Compare, and Consolidate.',
+            'ZIP duplicate scanning, junk and empty-folder cleanup, Explorer right-click, scheduled scans, cloud-synced folders, and Consolidate Folders.',
         },
       ],
       scanModes: {
@@ -232,8 +235,19 @@ export const products: Product[] = [
             name: 'Deep',
             label: 'Exploratory analysis',
             detail:
-              'Go further into video-frame similarity, edited document versions, broader image near-duplicates, and optional photo quality signals.',
+              'Go further into video-frame similarity, edited document versions, and photos that were rotated, mirrored, or cropped. Optional Photo Quality Review helps you pick the best photo to keep.',
           },
+        ],
+      },
+      getStarted: {
+        eyebrow: 'Get started',
+        title: 'Try it free, then choose a license',
+        copy:
+          'NoDupe starts with a free trial that includes scans in every mode. To keep scanning, buy a license on technowizsolutions.com.',
+        points: [
+          'The trial gives you five Exact, three Similar, and one Deep scan. The first scan asks for your name and email once, and that one step needs an internet connection.',
+          'An Individual license is for one person. A Business license is for an organization and adds an exportable audit log of deletes and restores.',
+          'After a license key is activated, NoDupe works offline. The app is available in English, German, French, Spanish, Italian, Japanese, and Korean.',
         ],
       },
       outcomes: [
