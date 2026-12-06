@@ -44,12 +44,17 @@ export type Product = {
     };
     comparison: { title: string; detail: string }[];
     coverage: { title: string; detail: string }[];
+    /** Mode cards. `eyebrow` and `actionLabel` default to the scan-mode wording NoDupe uses. */
     scanModes?: {
+      eyebrow?: string;
+      actionLabel?: string;
       title: string;
       intro: string;
       modes: { name: string; label: string; detail: string }[];
     };
     outcomes: { title: string; detail: string }[];
+    /** How to start: the free trial and the licenses. Shown above the closing banner. */
+    getStarted?: { eyebrow: string; title: string; copy: string; points: string[] };
     heroSlides?: { eyebrow: string; headline: string; copy: string }[];
     finalTitle: string;
     finalCopy: string;
@@ -67,7 +72,7 @@ export const products: Product[] = [
     icon: '/nodupe-n1c-light-bg.svg',
     seoTitle: 'NoDupe duplicate file cleaner for Windows',
     seoDescription:
-      'NoDupe helps Windows users find duplicate files, spot similar photos, audio, video, and documents, and clean file libraries with review and recovery.',
+      'NoDupe finds duplicate and similar files on Windows, merges folders with a plan you review first, and cleans with a Recycle Bin and undo safety net. Free trial.',
     keywords: [
       'NoDupe',
       'duplicate file cleaner',
@@ -75,13 +80,15 @@ export const products: Product[] = [
       'photo duplicate cleaner',
       'backup drive cleanup software',
       'file consolidation tool',
+      'find similar photos',
+      'merge folders safely',
       'safe duplicate removal',
     ],
     headline: 'Find duplicate files without turning cleanup into guesswork.',
     shortPitch:
-      'NoDupe finds exact duplicates, similar files, and deeper media or document matches so users can clean storage with more confidence.',
+      'NoDupe finds exact duplicates, similar files and edited photos, then helps you clean up or merge folders with a plan you review first.',
     longPitch:
-      'NoDupe is a Windows duplicate cleaner for real file mess: copied folders, photos, videos, music, documents, archives, old drives, and backup sprawl. It starts with fast exact duplicate detection, adds similarity checks where they help, and offers deeper analysis for harder cases.',
+      'NoDupe is a Windows duplicate cleaner for real file mess: copied folders, photos, videos, music, documents, archives, old drives, and backup sprawl. It starts with fast exact duplicate detection, adds similarity checks where they help, and offers deeper analysis for harder cases. Consolidate Folders merges backups into one library with a plan you review before anything changes.',
     moat: {
       title: 'Find duplicates, compare similar files, and clean with review.',
       detail:
@@ -97,10 +104,10 @@ export const products: Product[] = [
       { label: 'Cleanup model', value: 'Review first, recover if needed' },
     ],
     highlights: [
-      'Find byte-for-byte duplicate files quickly with Exact mode',
-      'Spot similar images, audio, and documents with Similar mode',
-      'Use Deep mode for video-frame similarity, edited document versions, and broader near-duplicate review',
-      'Review thumbnails, media previews, file details, and keep recommendations before cleanup',
+      'Find byte-for-byte duplicates fast with Exact mode, then go deeper with Similar and Deep',
+      'Spot similar and edited photos, re-encoded audio and video, and documents with the same content',
+      'Merge messy backups into one library with Consolidate Folders and a plan you review first',
+      'Review previews, file details, and keep recommendations that explain why before cleanup',
       'Clean photos, videos, music, documents, ZIP archives, junk files, and empty folders',
       'Use Recycle Bin, optional Guaranteed Undo, history, and audit logs for safer cleanup',
     ],
@@ -127,7 +134,8 @@ export const products: Product[] = [
     proof: [
       'Exact mode uses full-file matching to identify files that are truly the same.',
       'Similar mode adds visual-image, audio, and document-content matching for files that changed format, size, or encoding.',
-      'Deep mode adds video-frame similarity, edited document detection, looser near-duplicate review, and optional Photo Quality Review.',
+      'Deep mode adds video-frame similarity, edited document detection, photos that were rotated, mirrored, cropped, or straightened, looser near-duplicate review, and optional Photo Quality Review.',
+      'Edited photos are labelled Rotated, Mirrored, Cropped, Tilted, or Wider, and are never selected for deletion automatically.',
       'Keep recommendations are explained with named reasons such as better resolution, cleaner filename, larger file, older date, or path order.',
       'Cleanup uses Recycle Bin by default, optional VSS-based Guaranteed Undo, persisted history, crash diagnostics, and local action logs.',
       'Business use can include exportable audit records for delete and restore activity.',
@@ -162,8 +170,8 @@ export const products: Product[] = [
         intro:
           'NoDupe gives teams a more controlled way to review project folders, client handovers, shared drives, archived work, and repeated backups.',
         points: [
-          'Use Compare and Consolidate flows when one library needs to stay protected.',
-          'Review missing, better, duplicate, and needs-review outcomes before action.',
+          'Use Consolidate Folders to merge a library into one destination, with a plan to review before anything is copied or removed.',
+          'See what is already safe, what needs copying, and what needs a decision before action.',
           'Use local history, recovery paths, and audit exports where cleanup needs a record.',
         ],
       },
@@ -176,7 +184,7 @@ export const products: Product[] = [
         {
           title: 'Goes deeper when exact is not enough',
           detail:
-            'Similar and Deep modes help with resized images, re-encoded audio, video-frame matches, same-content documents, and edited document versions.',
+            'Similar mode helps with resized images, re-encoded audio, and same-content documents. Deep adds video-frame matches, edited document versions, and rotated, mirrored, or cropped photos.',
         },
         {
           title: 'Makes safety part of the product',
@@ -193,7 +201,7 @@ export const products: Product[] = [
         {
           title: 'Similar photos and media',
           detail:
-            'Similarity checks for images, audio, video, and media files that may have been resized, renamed, or re-encoded.',
+            'Similar mode checks images and audio that may have been resized, renamed, or re-encoded. Deep adds video clips and photos that were rotated, mirrored, cropped, or straightened.',
         },
         {
           title: 'Documents and revisions',
@@ -203,7 +211,7 @@ export const products: Product[] = [
         {
           title: 'Archives, junk, and workflows',
           detail:
-            'ZIP duplicate scanning, junk and empty-folder cleanup, Explorer integration, scheduled scans, Compare, and Consolidate.',
+            'ZIP duplicate scanning, junk and empty-folder cleanup, Explorer right-click, scheduled scans, cloud-synced folders, and Consolidate Folders.',
         },
       ],
       scanModes: {
@@ -227,8 +235,19 @@ export const products: Product[] = [
             name: 'Deep',
             label: 'Exploratory analysis',
             detail:
-              'Go further into video-frame similarity, edited document versions, broader image near-duplicates, and optional photo quality signals.',
+              'Go further into video-frame similarity, edited document versions, and photos that were rotated, mirrored, or cropped. Optional Photo Quality Review helps you pick the best photo to keep.',
           },
+        ],
+      },
+      getStarted: {
+        eyebrow: 'Get started',
+        title: 'Try it free, then choose a license',
+        copy:
+          'NoDupe starts with a free trial that includes scans in every mode. To keep scanning, buy a license on technowizsolutions.com.',
+        points: [
+          'The trial gives you five Exact, three Similar, and one Deep scan. The first scan asks for your name and email once, and that one step needs an internet connection.',
+          'An Individual license is for one person. A Business license is for an organization and adds an exportable audit log of deletes and restores.',
+          'After a license key is activated, NoDupe works offline. The app is available in English, German, French, Spanish, Italian, Japanese, and Korean.',
         ],
       },
       outcomes: [
@@ -277,21 +296,23 @@ export const products: Product[] = [
     icon: '/pdf-compressor-p4e-light-bg.svg',
     seoTitle: 'PinchPDF local PDF optimizer for Windows',
     seoDescription:
-      'PinchPDF helps Windows users make PDFs smaller locally, preview the result, and save only when the output looks right.',
+      'PinchPDF makes PDFs smaller on your own Windows PC, shows every page side by side before you save, and can aim for a file size you choose. Free trial.',
     keywords: [
       'PinchPDF',
       'local PDF compressor',
       'PDF optimizer for Windows',
-      'offline PDF compression',
+      'reduce PDF file size',
+      'compress PDF to a target size',
+      'compress scanned PDF',
       'compress PDF locally',
       'PDF compression software',
       'private PDF compressor',
     ],
     headline: 'Make PDFs smaller without uploading them or guessing settings.',
     shortPitch:
-      'PinchPDF keeps documents on your computer, explains the compression opportunity, and lets you preview the result before saving.',
+      'PinchPDF keeps documents on your computer, shows what is making a PDF large, and lets you compare the result page by page before saving. It can also aim for a file size you choose.',
     longPitch:
-      'Most online PDF tools ask users to upload sensitive documents and hope the output is acceptable. PinchPDF is built for a safer workflow: open the file locally, understand what can be reduced, preview the actual output, and save only after review.',
+      'Most online PDF tools ask users to upload sensitive documents and hope the output is acceptable. PinchPDF is built for a safer workflow: open the file locally, understand what can be reduced, preview the actual output, and save only after review. When a form or an email sets a size limit, it can aim for that size and say up front how likely it is to get there.',
     moat: {
       title: 'Smaller files with a review step before save.',
       detail:
@@ -308,15 +329,15 @@ export const products: Product[] = [
     metrics: [
       { label: 'Best for', value: 'Private PDFs and upload limits' },
       { label: 'Review model', value: 'Preview before save' },
-      { label: 'Workflows', value: 'Single files and batches' },
+      { label: 'Size control', value: 'Smart, preset or target size' },
     ],
     highlights: [
-      'Compress private PDFs without sending them to an upload service',
-      'See what kind of document you are working with before choosing an output',
-      'Preview original and compressed pages side by side before saving',
-      'Use Auto for sensible compression choices across mixed document types',
-      'Handle single files, batches, and repeated desktop workflows',
-      'Save through the normal Windows file flow only after accepting the result',
+      'Compress private PDFs on your own computer, with no upload service',
+      'Compare the original and the result page by page, side by side, before you save',
+      'Aim for a file size you choose, such as under 2 MB for an email or upload form',
+      'Use Smart Pinch for image-by-image choices across mixed documents',
+      'Compress many PDFs at once, including scans and password-protected files',
+      'Save beside the original or in a folder you choose, without replacing a file',
     ],
     workflow: [
       {
@@ -327,21 +348,21 @@ export const products: Product[] = [
       },
       {
         step: '02',
-        title: 'Understand the opportunity',
+        title: 'See what is taking up space',
         detail:
-          'The app shows where size can be reduced and chooses a sensible compression approach.',
+          'The app shows what makes the file large, then chooses a sensible approach. Or you pick a mode, or a size to aim for.',
       },
       {
         step: '03',
-        title: 'Preview before saving',
+        title: 'Compare, then save',
         detail:
-          'Review the compressed PDF visually, then save the file only when the result is acceptable.',
+          'Review the original and the result page by page, side by side. Save when it looks right. Every attempt is kept, so you can step back to an earlier one.',
       },
     ],
     proof: [
       'Built for users who cannot treat private documents like disposable uploads.',
-      'Makes compression decisions visible instead of hiding them behind a blind preset.',
-      'Supports everyday desktop work: batches, Explorer integration, and a command-line path for repeat jobs.',
+      'Shows why a file is large, what it plans to do and what it did, instead of hiding it behind a blind preset.',
+      'Supports everyday desktop work: batches and an Explorer right-click item, plus a command line for repeat jobs with a Business license.',
     ],
     audience: [
       'Professionals preparing documents for email or upload limits',
@@ -357,13 +378,13 @@ export const products: Product[] = [
         'Common PDF tools lead with upload, compress, and download. That may be fine for disposable files, but it is not a strong fit for private documents, client records, internal reports, signed files, or repeated desktop work.',
       advantageTitle: 'PinchPDF is built around compression confidence.',
       advantageCopy:
-        'The product analyzes the file locally, explains the compression opportunity, chooses a sensible strategy, and lets users preview the actual output before they save. The promise is not just a smaller PDF. It is control over the tradeoff.',
+        'The product analyzes the file locally, explains what is taking up space, chooses a sensible strategy, and lets users preview the actual output before they save. It can also aim for a size you choose and say up front how likely it is to get there. The promise is not just a smaller PDF. It is control over the tradeoff.',
       individualUse: {
         title: 'For personal document tasks',
         intro:
           'PinchPDF is for users who need to send, upload, archive, or share PDFs without giving private documents to a website first.',
         points: [
-          'Reduce PDFs for email, forms, portals, applications, and upload limits.',
+          'Get a PDF under an email or upload-form limit, such as 2 MB, with Target Pinch.',
           'Keep personal documents on the computer during compression.',
           'Preview the result before saving over or sharing a smaller file.',
         ],
@@ -374,7 +395,7 @@ export const products: Product[] = [
           'PinchPDF helps teams handle reports, proposals, invoices, scanned documents, client files, and recurring PDF batches with a more controlled desktop workflow.',
         points: [
           'Avoid uploading confidential documents to browser-based compression tools.',
-          'Use repeatable compression for document-heavy teams and shared workflows.',
+          'Compress many PDFs at once, or script repeat jobs from the command line with a Business license.',
           'Review quality before files are sent to clients, portals, or internal systems.',
         ],
       },
@@ -392,7 +413,7 @@ export const products: Product[] = [
         {
           title: 'Clearer compression choices',
           detail:
-            'The app explains the compression opportunity and uses sensible automatic choices instead of hiding the tradeoff behind one button.',
+            'The app explains what is taking up space and what it plans to do. You can use Smart Pinch, pick a preset, fine-tune the quality, or ask for a target size.',
         },
       ],
       coverage: [
@@ -404,19 +425,58 @@ export const products: Product[] = [
         {
           title: 'Scans and image-heavy files',
           detail:
-            'Reduce documents where large embedded images are driving file size.',
+            'Reduce scans and image-heavy files, including CMYK, JPEG 2000, JBIG2 and fax images, where embedded images drive the size. Text that is not part of an image stays sharp.',
         },
         {
           title: 'Email and portal limits',
           detail:
-            'Prepare PDFs for upload forms, client sharing, email attachments, and document portals.',
+            'Aim for the size a form, email or portal allows with Target Pinch, which tells you up front how likely it is to get there.',
         },
         {
           title: 'Batches and repeat jobs',
           detail:
-            'Support repeated desktop compression work across single files, batches, and automation paths.',
+            'Compress many PDFs at once, each analyzed on its own. A Business license adds a command line for scripted jobs.',
         },
       ],
+      scanModes: {
+        eyebrow: 'Compression modes',
+        actionLabel: 'Compare compression modes',
+        title: 'Pick how PinchPDF decides, or tell it the size you need',
+        intro:
+          'Start with Smart Pinch, set a target size, or choose how hard to compress. Every change starts from your original file, so quality never wears down over repeated tries.',
+        modes: [
+          {
+            name: 'Smart Pinch',
+            label: 'Automatic, image by image',
+            detail:
+              'Large photos get smaller, images that are already efficient are left alone, and anything uncertain is handled gently. Good results without touching a setting.',
+          },
+          {
+            name: 'Target Pinch',
+            label: 'Aim for a file size',
+            detail:
+              'Pick a size, such as 2 MB. PinchPDF compresses in passes until the file fits, stops when another pass would not pay off, and tells you up front how likely it is to get there.',
+          },
+          {
+            name: 'Quality · Balanced · Maximum',
+            label: 'Three clear steps',
+            detail:
+              'Trade size for sharpness in three steps, or use Fine Tuned Pinch to set the JPEG quality and resolution yourself.',
+          },
+        ],
+      },
+      getStarted: {
+        eyebrow: 'Get started',
+        title: 'Try it free, then choose a license',
+        copy:
+          'PinchPDF starts with a free trial. To keep using it, buy a license on technowizsolutions.com. The Microsoft Store copy is free to install, and the license is what keeps it going after the trial.',
+        points: [
+          'The trial starts the first time you open the app. It asks for your name and email once, and that one step needs an internet connection.',
+          'A free compression is used when you save a result, not when you compress or preview.',
+          'An Individual license is for one person. A Business license is for an organization and also adds the command line.',
+          'After a license key is activated, PinchPDF works offline. The app is available in English, German, French, Spanish, Italian, Japanese and Korean.',
+        ],
+      },
       outcomes: [
         {
           title: 'Documents stay on the computer',
@@ -426,12 +486,12 @@ export const products: Product[] = [
         {
           title: 'Users see the result first',
           detail:
-            'Before-and-after preview helps users catch quality issues before the optimized file becomes the saved file.',
+            'Side-by-side preview helps users catch quality issues before the optimized file becomes the saved file, and saving never replaces an earlier file.',
         },
         {
           title: 'Repeated work is supported',
           detail:
-            'Batch flows, desktop integration, and a command-line path make the product useful beyond one-off uploads.',
+            'Batch flows, an Explorer right-click item and, with a Business license, a command line make the product useful beyond one-off uploads.',
         },
       ],
       finalTitle: 'Need smaller PDFs without giving up control?',

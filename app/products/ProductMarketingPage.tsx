@@ -97,7 +97,9 @@ export function ProductMarketingPage({ product }: { product: Product }) {
     },
   ];
   const primaryActionHref = product.page.scanModes ? '#scan-modes' : '#uses';
-  const primaryActionLabel = product.page.scanModes ? 'Compare scan modes' : 'See use cases';
+  const primaryActionLabel = product.page.scanModes
+    ? (product.page.scanModes.actionLabel ?? 'Compare scan modes')
+    : 'See use cases';
   const productNavItems = products.map(({ slug, path, name, category }) => ({
     slug,
     path,
@@ -211,7 +213,7 @@ export function ProductMarketingPage({ product }: { product: Product }) {
       {product.page.scanModes ? (
         <section id="scan-modes" className="section-block scan-mode-section">
           <div className="section-heading">
-            <p className="eyebrow">Scan modes</p>
+            <p className="eyebrow">{product.page.scanModes.eyebrow ?? 'Scan modes'}</p>
             <h2>{product.page.scanModes.title}</h2>
             <p>{product.page.scanModes.intro}</p>
           </div>
@@ -330,6 +332,25 @@ export function ProductMarketingPage({ product }: { product: Product }) {
           </ul>
         </div>
       </section>
+
+      {product.page.getStarted ? (
+        <section id="get-started" className="section-block product-story-section">
+          <div className="story-grid">
+            <article>
+              <p className="eyebrow">{product.page.getStarted.eyebrow}</p>
+              <h2>{product.page.getStarted.title}</h2>
+              <p>{product.page.getStarted.copy}</p>
+            </article>
+            <article className="story-emphasis">
+              <ul className="proof-list">
+                {product.page.getStarted.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </article>
+          </div>
+        </section>
+      ) : null}
 
       <section className="product-final-cta">
         <div>
