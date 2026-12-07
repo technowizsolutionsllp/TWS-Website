@@ -22,6 +22,20 @@ import {
   isLogExport,
   logFileExample,
 } from './limits';
+import Rich from '../i18n/Rich';
+import { fmt } from '../i18n/config';
+import { ui as uiEn } from '../i18n/locales/en/ui';
+import type { UiMessages } from '../i18n/types';
+// The Settings and Export logs words differ between the apps in some languages
+// (Spanish Ajustes or Configuración, Italian log or registri). Name the selected
+// product's own words; with no product chosen, show both where they differ.
+function appTerms(terms: UiMessages['support']['appTerms'], product: string) {
+  if (product === 'PinchPDF' || product === 'NoDupe') return terms[product];
+  const [a, b] = [terms.PinchPDF, terms.NoDupe];
+  const either = (x: string, y: string) => (x === y ? x : `${x} / ${y}`);
+  return { settings: either(a.settings, b.settings), exportLogs: either(a.exportLogs, b.exportLogs) };
+}
+
 
 type Shot = { id: string; file: File; url: string };
 
@@ -30,7 +44,13 @@ const SCREENSHOT_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
 let counter = 0;
 const nextId = () => `f${Date.now()}-${counter++}`;
 
-export default function SupportForm({ products }: { products: string[] }) {
+type SupportFormProps = {
+  products: string[];
+  /** The words of the form. English when a page does not pass its language. */
+  labels?: UiMessages['support'];
+};
+
+export default function SupportForm({ products, labels = uiEn.support }: SupportFormProps) {
   const formId = useId();
   const [shots, setShots] = useState<Shot[]>([]);
   const [files, setFiles] = useState<{ id: string; file: File }[]>([]);
@@ -65,13 +85,13 @@ export default function SupportForm({ products }: { products: string[] }) {
 
     for (const file of incoming) {
       if (!SCREENSHOT_TYPES.includes(file.type)) {
-        problem = `"${file.name}" is not a supported screenshot. Use PNG, JPG, GIF, or WebP.`;
+        problem = fmt(labels.errNotScreenshot, { name: file.name });
       } else if (file.size > MAX_FILE_BYTES) {
-        problem = `"${file.name}" is larger than ${formatBytes(MAX_FILE_BYTES)}.`;
+        problem = fmt(labels.errTooLarge, { name: file.name, max: formatBytes(MAX_FILE_BYTES) });
       } else if (shots.length + accepted.length >= MAX_SCREENSHOTS) {
-        problem = `You can attach up to ${MAX_SCREENSHOTS} screenshots.`;
+        problem = fmt(labels.errMaxScreenshots, { max: MAX_SCREENSHOTS });
       } else if (running + file.size > MAX_TOTAL_BYTES) {
-        problem = `Attachments can total at most ${formatBytes(MAX_TOTAL_BYTES)}.`;
+        problem = fmt(labels.errTotal, { max: formatBytes(MAX_TOTAL_BYTES) });
       } else {
         running += file.size;
         accepted.push({ id: nextId(), file, url: URL.createObjectURL(file) });
@@ -90,13 +110,13 @@ export default function SupportForm({ products }: { products: string[] }) {
 
     for (const file of incoming) {
       if (BLOCKED_EXTENSIONS.has(fileExtension(file.name))) {
-        problem = `"${file.name}" is an executable or script file type that cannot be attached.`;
+        problem = fmt(labels.errBlocked, { name: file.name });
       } else if (file.size > MAX_FILE_BYTES) {
-        problem = `"${file.name}" is larger than ${formatBytes(MAX_FILE_BYTES)}.`;
+        problem = fmt(labels.errTooLarge, { name: file.name, max: formatBytes(MAX_FILE_BYTES) });
       } else if (files.length + accepted.length >= MAX_FILES) {
-        problem = `You can attach up to ${MAX_FILES} files.`;
+        problem = fmt(labels.errMaxFiles, { max: MAX_FILES });
       } else if (running + file.size > MAX_TOTAL_BYTES) {
-        problem = `Attachments can total at most ${formatBytes(MAX_TOTAL_BYTES)}.`;
+        problem = fmt(labels.errTotal, { max: formatBytes(MAX_TOTAL_BYTES) });
       } else {
         running += file.size;
         accepted.push({ id: nextId(), file });
@@ -140,14 +160,17 @@ export default function SupportForm({ products }: { products: string[] }) {
     if (!isLogExport(file.name, products, product)) {
       setShowLogHelp(true);
       setAttachError(
-        `"${file.name}" is not a log export. Choose the file named ${logFileExample(product, products)}.`,
+        fmt(labels.notLogExport, {
+          name: file.name,
+          example: logFileExample(product, products),
+        }),
       );
       return;
     }
 
     if (addFiles([file]) > 0) {
       setShowLogHelp(false);
-      setLogStatus(`Attached ${file.name}. Remove it below if you do not want to share it.`);
+      setLogStatus(fmt(labels.logAttached, { name: file.name }));
     }
   }
 
@@ -173,7 +196,7 @@ export default function SupportForm({ products }: { products: string[] }) {
         id: 'support-log-export',
         startIn: 'desktop',
         multiple: false,
-        types: [{ description: 'Log export (.zip)', accept: { 'application/zip': ['.zip'] } }],
+        types: [{ description: labels.logPickerType, accept: { 'application/zip': ['.zip'] } }],
       });
       handleLogFile(await handle?.getFile());
     } catch (pickError) {
@@ -229,7 +252,7 @@ export default function SupportForm({ products }: { products: string[] }) {
       const result = (await response.json().catch(() => null)) as { message?: string } | null;
 
       if (!response.ok) {
-        throw new Error(result?.message || 'Could not send your request.');
+        throw new Error(result?.message || labels.failed);
       }
 
       form.reset();
@@ -237,12 +260,12 @@ export default function SupportForm({ products }: { products: string[] }) {
       setShots([]);
       setFiles([]);
       setAttachError('');
-      setStatus('Request sent. Our support team will reply to your email ID.');
+      setStatus(labels.sent);
     } catch (sendError) {
       setError(
         sendError instanceof Error
           ? sendError.message
-          : 'Could not send your request. Please try again.',
+          : labels.failedRetry,
       );
     } finally {
       setIsSubmitting(false);
@@ -253,12 +276,12 @@ export default function SupportForm({ products }: { products: string[] }) {
     <form className="contact-form support-form" onSubmit={handleSubmit}>
       <div className="contact-field-row">
         <div className="field-group">
-          <label htmlFor={`${formId}-name`}>Your name</label>
+          <label htmlFor={`${formId}-name`}>{labels.name}</label>
           <input id={`${formId}-name`} name="name" type="text" autoComplete="name" required />
         </div>
 
         <div className="field-group">
-          <label htmlFor={`${formId}-email`}>Email ID</label>
+          <label htmlFor={`${formId}-email`}>{labels.email}</label>
           <input
             id={`${formId}-email`}
             name="email"
@@ -270,58 +293,58 @@ export default function SupportForm({ products }: { products: string[] }) {
       </div>
 
       <div className="field-group">
-        <label htmlFor={`${formId}-product`}>Which product is this about?</label>
+        <label htmlFor={`${formId}-product`}>{labels.product}</label>
         <select id={`${formId}-product`} name="product"
           defaultValue=""
           required
           onChange={(event) => setProduct(event.target.value)}
         >
           <option value="" disabled>
-            Select a product
+            {labels.productPlaceholder}
           </option>
           {products.map((product) => (
             <option key={product} value={product}>
               {product}
             </option>
           ))}
-          <option value={OTHER_PRODUCT}>Other / not sure</option>
+          <option value={OTHER_PRODUCT}>{labels.productOther}</option>
         </select>
       </div>
 
       <div className="field-group">
-        <label htmlFor={`${formId}-subject`}>What do you need help with?</label>
+        <label htmlFor={`${formId}-subject`}>{labels.subject}</label>
         <input
           id={`${formId}-subject`}
           name="subject"
           type="text"
           maxLength={150}
-          placeholder="e.g. NoDupe stops at 80% while scanning an external drive"
+          placeholder={labels.subjectPlaceholder}
           required
         />
       </div>
 
       <fieldset className="support-fieldset">
-        <legend>Describe your issue</legend>
+        <legend>{labels.describe}</legend>
 
         <div className="field-group">
-          <label htmlFor={`${formId}-message`}>What happened?</label>
+          <label htmlFor={`${formId}-message`}>{labels.whatHappened}</label>
           <textarea
             id={`${formId}-message`}
             name="message"
             rows={7}
             maxLength={MAX_MESSAGE}
-            placeholder="Tell us what you were doing, what you expected, and what happened instead. Include the product, its version, and your Windows version if you can."
+            placeholder={labels.messagePlaceholder}
             onPaste={handlePaste}
             required
           />
-          <p className="field-hint">Tip: paste a screenshot straight into this box.</p>
+          <p className="field-hint">{labels.pasteTip}</p>
         </div>
 
         <div className="field-group">
           <span className="field-label">
-            Screenshots{' '}
+            {labels.screenshots}{' '}
             <span className="field-optional">
-              optional, up to {MAX_SCREENSHOTS}
+              {fmt(labels.screenshotsOptional, { max: MAX_SCREENSHOTS })}
             </span>
           </span>
           {shots.length ? (
@@ -329,11 +352,11 @@ export default function SupportForm({ products }: { products: string[] }) {
               {shots.map((shot) => (
                 <li key={shot.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={shot.url} alt={`Screenshot preview: ${shot.file.name}`} />
+                  <img src={shot.url} alt={fmt(labels.screenshotAlt, { name: shot.file.name })} />
                   <span title={shot.file.name}>{shot.file.name}</span>
                   <button
                     type="button"
-                    aria-label={`Remove ${shot.file.name}`}
+                    aria-label={fmt(labels.remove, { name: shot.file.name })}
                     onClick={() => removeShot(shot.id)}
                   >
                     &times;
@@ -349,15 +372,15 @@ export default function SupportForm({ products }: { products: string[] }) {
               multiple
               onChange={handleShotInput}
             />
-            <span>+ Add screenshots</span>
+            <span>{labels.addScreenshots}</span>
           </label>
         </div>
 
         <div className="field-group">
           <span className="field-label">
-            Files{' '}
+            {labels.files}{' '}
             <span className="field-optional">
-              optional, logs, documents, or the file that fails, up to {MAX_FILES}
+              {fmt(labels.filesOptional, { max: MAX_FILES })}
             </span>
           </span>
           {files.length ? (
@@ -368,7 +391,7 @@ export default function SupportForm({ products }: { products: string[] }) {
                   <small>{formatBytes(item.file.size)}</small>
                   <button
                     type="button"
-                    aria-label={`Remove ${item.file.name}`}
+                    aria-label={fmt(labels.remove, { name: item.file.name })}
                     onClick={() => removeFile(item.id)}
                   >
                     &times;
@@ -380,14 +403,14 @@ export default function SupportForm({ products }: { products: string[] }) {
           <div className="file-picker-row">
             <label className="file-picker">
               <input type="file" multiple onChange={handleFileInput} />
-              <span>+ Add files</span>
+              <span>{labels.addFiles}</span>
             </label>
             <button
               className="file-picker file-picker-logs"
               type="button"
               onClick={handleGetLogs}
             >
-              Get logs
+              {labels.getLogs}
             </button>
             <input
               ref={logInputRef}
@@ -400,23 +423,22 @@ export default function SupportForm({ products }: { products: string[] }) {
             />
           </div>
           <p className="field-hint">
-            Get logs: export the logs from the app first. It saves{' '}
-            <code>{logFileExample(product, products)}</code> to your Desktop
-            {products.includes(product) ? '' : ' (select a product above to see its exact file name)'}
-            . Click <strong>Get logs</strong> and pick that file. The logs hold file names,
-            never file contents.
+            <Rich
+              text={fmt(labels.logHint, {
+                file: logFileExample(product, products),
+                note: products.includes(product) ? '' : labels.logHintSelectProduct,
+              })}
+            />
           </p>
           {showLogHelp ? (
             <div className="log-help-tip" role="status">
-              <strong>Can&apos;t find the log file?</strong>
+              <strong>{labels.logHelpTitle}</strong>
               <p>
-                In the app, click <strong>Settings</strong>, scroll to the end, find{' '}
-                <strong>&quot;Export Logs&quot;</strong> and click it. It saves the log file to
-                your Desktop. Then click <strong>Get logs</strong> again and pick that file.
+                <Rich text={fmt(labels.logHelp, appTerms(labels.appTerms, product))} />
               </p>
               <button
                 type="button"
-                aria-label="Dismiss tip"
+                aria-label={labels.dismissTip}
                 onClick={() => setShowLogHelp(false)}
               >
                 &times;
@@ -431,8 +453,11 @@ export default function SupportForm({ products }: { products: string[] }) {
         </div>
 
         <p className="field-hint">
-          {formatBytes(totalBytes)} of {formatBytes(MAX_TOTAL_BYTES)} used. Up to{' '}
-          {formatBytes(MAX_FILE_BYTES)} per file. Executable and script files are not accepted.
+          {fmt(labels.sizeSummary, {
+            used: formatBytes(totalBytes),
+            total: formatBytes(MAX_TOTAL_BYTES),
+            perFile: formatBytes(MAX_FILE_BYTES),
+          })}
         </p>
         {attachError ? <p className="form-error">{attachError}</p> : null}
       </fieldset>
@@ -444,7 +469,7 @@ export default function SupportForm({ products }: { products: string[] }) {
 
       <div className="contact-form-actions">
         <button className="button primary" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Sending...' : 'Send to support'}
+          {isSubmitting ? labels.sending : labels.send}
         </button>
       </div>
       {status ? (

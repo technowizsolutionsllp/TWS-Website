@@ -13,6 +13,8 @@
 // The full request path is covered by the server-side checks (health-checks.ts), which exercise
 // the trial handlers in-process, including the sealed request and response.
 
+import { localeNames, localePath, prefixedLocales } from '../../app/i18n/config';
+
 export type ProbeCategoryId = 'trial-api' | 'site-api' | 'protected' | 'pages' | 'files';
 
 export const PROBE_CATEGORIES: { id: ProbeCategoryId; title: string; description: string }[] = [
@@ -92,6 +94,15 @@ export function buildProbes({ products }: ProbeInputs): Probe[] {
       category: 'pages' as const,
       label: `${product.name} product page`,
       path: product.path,
+      method: 'GET' as const,
+      ok: [200],
+    })),
+    // One page per translated language; they share the code, so the home page proves the route and middleware.
+    ...prefixedLocales.map((locale) => ({
+      id: `page-home-${locale}`,
+      category: 'pages' as const,
+      label: `Home (${localeNames[locale]})`,
+      path: localePath(locale, '/'),
       method: 'GET' as const,
       ok: [200],
     })),

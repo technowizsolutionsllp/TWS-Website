@@ -24,6 +24,8 @@ Public pages
   /about                     About
   /nodupe   /pinchpdf        Product pages (also /products/[slug]; /pdf-compressor redirects to /pinchpdf)
   /get-support               Support form
+  /de /ja /fr /ko /es /it    The same five pages in each other language, e.g. /de/about, /ja/pinchpdf
+                             (English stays at the bare address; /en/... redirects there; Terms, Privacy and Legal are English only)
   /privacy                   Privacy Policy (13 sections + Annex A: PinchPDF free-trial privacy notice)
   /terms                     Terms of Service (Part A website terms, Part B software license
                              with Schedule A PinchPDF and Schedule B NoDupe; the free-trial terms are Schedule A, Part 2)
@@ -126,6 +128,8 @@ Everything written down about this project, in one list. If a document is not he
 | [docs/RELEASES.md](docs/RELEASES.md) | How releases are handled: website versions and deploys, and the app release flow (GitHub releases, signed release list, update check, rollout, rollback) | Everyone who ships |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Where the backend is going: splitting services into Workers of their own, and what LicenseHub may later replace (with the decisions and open questions) | Developers, owner |
 | [docs/UPDATES_WORKER.md](docs/UPDATES_WORKER.md) | Runbook for the update-check Worker: first deploy, the route cutover, rollback, keeping its settings in step | Operator, developers |
+| [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md) | The site in seven languages: what is translated, addresses, where the text lives, names that must match the apps, how to add a language | Developers, translators |
+| [docs/SEO_AUDIT.md](docs/SEO_AUDIT.md) | Search audit of the live site: what passes, what was fixed in code, what is still open | Owner, developers |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the system is built: layers, code layout, data, security model, admin, deploy flow, decisions | Developers |
 | [docs/PINCHPDF_TRIAL_SERVICE.md](docs/PINCHPDF_TRIAL_SERVICE.md) | Trial service runbook: first deploy, operator actions, key rotation, deviations from the plan | Operator, developers |
 | [docs/ADMIN.md](docs/ADMIN.md) | Operator guide to `/admin`: Insights tabs, Records (find and delete), login, request counters, Health check | Operator |
@@ -151,6 +155,7 @@ A change is not finished until the documents it touches are updated in the same 
 | Merge anything a user, operator or the app team could notice | `CHANGELOG.md`: add a line under `Unreleased` (Added, Changed, Fixed, Security), with the PR link |
 | Release (deploy a set of changes you want to name) | `CHANGELOG.md`: move `Unreleased` under a new version heading and date, bump `version` in `package.json`, tag the merge commit (details in `docs/RELEASES.md`) |
 | Change how app releases are published or offered (GitHub layout, release list fields, update-check endpoint, rollout rules, signing format) | `docs/RELEASES.md` section B, `scripts/release-publish-lib.mjs` with its test, then copy the shared scripts to the product repositories (`node scripts/sync-release-scripts.mjs`) and update `RELEASE_MANAGEMENT.md` in both; also `lib/trial/openapi.ts` for the endpoint, the app team, and Interface versions in the changelog |
+| Change site text, or add a language | `docs/TRANSLATIONS.md` (English is the source; every language must follow, and the names must match the apps) |
 | Add, rename or remove a page or route | The README site map, `app/sitemap.ts`, the Health check probes (`lib/admin/health-targets.ts`), and for a legal page `/legal` and `docs/legal/STRUCTURE.md` |
 | Add or move an endpoint, table, binding, secret or directory, or change a layer | `docs/ARCHITECTURE.md` (sections 1 to 7), and the README configuration table for a secret |
 | Change a trial endpoint, field, result code or operator action | `docs/PINCHPDF_TRIAL_SERVICE.md`, `lib/trial/openapi.ts`, regenerate `test/trial-protocol-vectors.json` with `scripts/generate-trial-vectors.mjs`, tell the app team, and note it under Interface versions in the changelog |

@@ -1,0 +1,103 @@
+import { services } from '../../../company-data';
+import type { UiMessages } from '../../types';
+
+export const ui: UiMessages = {
+  nav: {
+    home: 'Home',
+    services: 'Services',
+    products: 'Products',
+    more: 'More',
+    contact: 'Contact',
+    about: 'About',
+    getSupport: 'Get Support',
+    privacy: 'Privacy Policy',
+    terms: 'Terms of Service',
+    language: 'Language',
+  },
+  footer: {
+    tagline:
+      'Software products, workflow systems, and desktop utilities built for clarity, control, and speed.',
+    products: 'Products',
+    company: 'Company',
+    legal: 'Legal',
+    rights: 'All rights reserved.',
+  },
+  contact: {
+    defaultTrigger: 'Contact us',
+    eyebrow: 'Contact Technowiz Solutions',
+    title: 'Tell us what you want to build or improve.',
+    close: 'Close contact form',
+    intro:
+      'Share the business context, current process, and what a better outcome should look like. We will review it and respond with the right next step.',
+    name: 'Name',
+    email: 'Email ID',
+    service: 'Service interest',
+    servicePlaceholder: 'Choose a service area, optional',
+    serviceLabels: services.map((service) => service.title),
+    message: 'Message',
+    messagePlaceholder:
+      'Briefly describe the project, workflow, product idea, or operational problem.',
+    send: 'Send request',
+    sending: 'Sending...',
+    sent: 'Message sent. We will reply by email.',
+    failed: 'Could not send the message.',
+    failedRetry: 'Could not send the message. Please try again.',
+    nextStepsLabel: 'What happens next',
+    steps: [
+      'We understand the current workflow and business context.',
+      'We identify the right starting point for the work.',
+      'We suggest a focused first release or a scope discussion.',
+    ],
+  },
+  support: {
+    name: 'Your name',
+    email: 'Email ID',
+    product: 'Which product is this about?',
+    productPlaceholder: 'Select a product',
+    productOther: 'Other / not sure',
+    subject: 'What do you need help with?',
+    subjectPlaceholder: 'e.g. NoDupe stops at 80% while scanning an external drive',
+    describe: 'Describe your issue',
+    whatHappened: 'What happened?',
+    messagePlaceholder:
+      'Tell us what you were doing, what you expected, and what happened instead. Include the product, its version, and your Windows version if you can.',
+    pasteTip: 'Tip: paste a screenshot straight into this box.',
+    screenshots: 'Screenshots',
+    screenshotsOptional: 'optional, up to {max}',
+    addScreenshots: '+ Add screenshots',
+    screenshotAlt: 'Screenshot preview: {name}',
+    files: 'Files',
+    filesOptional: 'optional, logs, documents, or the file that fails, up to {max}',
+    addFiles: '+ Add files',
+    getLogs: 'Get logs',
+    logPickerType: 'Log export (.zip)',
+    logHint:
+      'Get logs: export the logs from the app first. It saves `{file}` to your Desktop{note}. Click **Get logs** and pick that file. The logs hold file names, never file contents.',
+    logHintSelectProduct: ' (select a product above to see its exact file name)',
+    logHelpTitle: "Can't find the log file?",
+    logHelp:
+      'In the app, click **{settings}**, scroll to the end, find **"{exportLogs}"** and click it. It saves the log file to your Desktop. Then click **Get logs** again and pick that file.',
+    // The words each app shows, so the help text names the button the user will see.
+    appTerms: {
+      PinchPDF: { settings: 'Settings', exportLogs: 'Export logs' },
+      NoDupe: { settings: 'Settings', exportLogs: 'Export logs' },
+    },
+    dismissTip: 'Dismiss tip',
+    logAttached: 'Attached {name}. Remove it below if you do not want to share it.',
+    notLogExport: '"{name}" is not a log export. Choose the file named {example}.',
+    remove: 'Remove {name}',
+    sizeSummary:
+      '{used} of {total} used. Up to {perFile} per file. Executable and script files are not accepted.',
+    send: 'Send to support',
+    sending: 'Sending...',
+    sent: 'Request sent. Our support team will reply to your email ID.',
+    failed: 'Could not send your request.',
+    failedRetry: 'Could not send your request. Please try again.',
+    errNotScreenshot: '"{name}" is not a supported screenshot. Use PNG, JPG, GIF, or WebP.',
+    errTooLarge: '"{name}" is larger than {max}.',
+    errMaxScreenshots: 'You can attach up to {max} screenshots.',
+    errTotal: 'Attachments can total at most {max}.',
+    errBlocked: '"{name}" is an executable or script file type that cannot be attached.',
+    errMaxFiles: 'You can attach up to {max} files.',
+  },
+};

@@ -63,6 +63,20 @@ export const metadata: Metadata = {
   title: 'Legal documents',
   description: 'All Technowiz Solutions legal documents in one place: privacy, terms and the PinchPDF and NoDupe trial notices.',
   alternates: { canonical: '/legal' },
+  openGraph: {
+    title: 'Legal documents',
+    description: 'All Technowiz Solutions legal documents in one place: privacy, terms and the PinchPDF and NoDupe trial notices.',
+    url: '/legal',
+    siteName: 'Technowiz Solutions',
+    images: ['/og.png'],
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Legal documents',
+    description: 'All Technowiz Solutions legal documents in one place: privacy, terms and the PinchPDF and NoDupe trial notices.',
+    images: ['/og.png'],
+  },
 };
 
 export default function LegalIndexPage() {

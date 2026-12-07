@@ -16,9 +16,11 @@ const MENU_ID = 'products';
 type ProductMenuProps = {
   items: ProductNavItem[];
   activePath?: string;
+  /** The menu's name in the page language. */
+  label?: string;
 };
 
-export default function ProductMenu({ items = [], activePath }: ProductMenuProps) {
+export default function ProductMenu({ items = [], activePath, label = 'Products' }: ProductMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -88,9 +90,9 @@ export default function ProductMenu({ items = [], activePath }: ProductMenuProps
           });
         }}
       >
-        Products
+        {label}
       </button>
-      <div className="nav-submenu" role="menu" aria-label="Products">
+      <div className="nav-submenu" role="menu" aria-label={label}>
         {items.map((product) => (
           <Link
             href={product.path}

@@ -3,17 +3,22 @@
 import { FormEvent, ReactNode, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { services } from './company-data';
+import { ui as uiEn } from './i18n/locales/en/ui';
+import type { UiMessages } from './i18n/types';
 
 type ContactPopupProps = {
   triggerLabel?: string;
   triggerClassName?: string;
   children?: ReactNode;
+  /** The words of the form. English when a page does not pass its language. */
+  labels?: UiMessages['contact'];
 };
 
 export default function ContactPopup({
-  triggerLabel = 'Contact us',
+  triggerLabel,
   triggerClassName = 'button primary',
   children,
+  labels = uiEn.contact,
 }: ContactPopupProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [status, setStatus] = useState('');
@@ -48,16 +53,16 @@ export default function ContactPopup({
       } | null;
 
       if (!response.ok) {
-        throw new Error(result?.message || 'Could not send the message.');
+        throw new Error(result?.message || labels.failed);
       }
 
       form.reset();
-      setStatus('Message sent. We will reply by email.');
+      setStatus(labels.sent);
     } catch (sendError) {
       setError(
         sendError instanceof Error
           ? sendError.message
-          : 'Could not send the message. Please try again.',
+          : labels.failedRetry,
       );
     } finally {
       setIsSubmitting(false);
@@ -81,13 +86,13 @@ export default function ContactPopup({
           >
             <div className="contact-modal-head">
               <div>
-                <p className="eyebrow">Contact Technowiz Solutions</p>
-                <h2 id={`${formId}-title`}>Tell us what you want to build or improve.</h2>
+                <p className="eyebrow">{labels.eyebrow}</p>
+                <h2 id={`${formId}-title`}>{labels.title}</h2>
               </div>
               <button
                 className="modal-close"
                 type="button"
-                aria-label="Close contact form"
+                aria-label={labels.close}
                 onClick={() => setIsOpen(false)}
               >
                 <span aria-hidden="true">&times;</span>
@@ -96,15 +101,11 @@ export default function ContactPopup({
 
             <div className="contact-modal-body">
               <form className="contact-form" onSubmit={handleSubmit}>
-                <p className="contact-form-intro">
-                  Share the business context, current process, and what a better
-                  outcome should look like. We will review it and respond with the
-                  right next step.
-                </p>
+                <p className="contact-form-intro">{labels.intro}</p>
 
                 <div className="contact-field-row">
                   <div className="field-group">
-                    <label htmlFor={`${formId}-name`}>Name</label>
+                    <label htmlFor={`${formId}-name`}>{labels.name}</label>
                     <input
                       id={`${formId}-name`}
                       name="name"
@@ -115,7 +116,7 @@ export default function ContactPopup({
                   </div>
 
                   <div className="field-group">
-                    <label htmlFor={`${formId}-email`}>Email ID</label>
+                    <label htmlFor={`${formId}-email`}>{labels.email}</label>
                     <input
                       id={`${formId}-email`}
                       name="email"
@@ -127,24 +128,24 @@ export default function ContactPopup({
                 </div>
 
                 <div className="field-group">
-                  <label htmlFor={`${formId}-service`}>Service interest</label>
+                  <label htmlFor={`${formId}-service`}>{labels.service}</label>
                   <select id={`${formId}-service`} name="service" defaultValue="">
-                    <option value="">Choose a service area, optional</option>
-                    {services.map((service) => (
+                    <option value="">{labels.servicePlaceholder}</option>
+                    {services.map((service, index) => (
                       <option key={service.title} value={service.title}>
-                        {service.title}
+                        {labels.serviceLabels[index] ?? service.title}
                       </option>
                     ))}
                   </select>
                 </div>
 
                 <div className="field-group">
-                  <label htmlFor={`${formId}-message`}>Message</label>
+                  <label htmlFor={`${formId}-message`}>{labels.message}</label>
                   <textarea
                     id={`${formId}-message`}
                     name="message"
                     rows={6}
-                    placeholder="Briefly describe the project, workflow, product idea, or operational problem."
+                    placeholder={labels.messagePlaceholder}
                     required
                   />
                 </div>
@@ -156,26 +157,20 @@ export default function ContactPopup({
 
                 <div className="contact-form-actions">
                   <button className="button primary" type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? 'Sending...' : 'Send request'}
+                    {isSubmitting ? labels.sending : labels.send}
                   </button>
                 </div>
                 {status ? <p className="form-status">{status}</p> : null}
                 {error ? <p className="form-error">{error}</p> : null}
               </form>
 
-              <div className="contact-next-steps" aria-label="What happens next">
-                <article>
-                  <span>01</span>
-                  <p>We understand the current workflow and business context.</p>
-                </article>
-                <article>
-                  <span>02</span>
-                  <p>We identify the right starting point for the work.</p>
-                </article>
-                <article>
-                  <span>03</span>
-                  <p>We suggest a focused first release or a scope discussion.</p>
-                </article>
+              <div className="contact-next-steps" aria-label={labels.nextStepsLabel}>
+                {labels.steps.map((step, index) => (
+                  <article key={index}>
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <p>{step}</p>
+                  </article>
+                ))}
               </div>
             </div>
           </section>
@@ -187,7 +182,7 @@ export default function ContactPopup({
   return (
     <>
       <button className={triggerClassName} type="button" onClick={() => setIsOpen(true)}>
-        {children || triggerLabel}
+        {children || triggerLabel || labels.defaultTrigger}
       </button>
       {modal}
     </>
