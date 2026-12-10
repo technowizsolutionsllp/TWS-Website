@@ -45,6 +45,9 @@ app/                    Next App Router
   page.tsx, about/, nodupe/, pinchpdf/, products/    marketing pages (data in products/data.ts, company-data.ts)
   privacy/, terms/, legal/, pinchpdf/legal/           /privacy (policy + Annex A), /terms (Part A website, Part B license) and the /legal index; trial texts in pinchpdf/legal/
   get-support/, api/contact, api/get-support          support and contact forms
+  [locale]/             the home, about, support and product pages in the six other languages (de, ja, fr, ko, es, it)
+  i18n/                 language list, message types and per-language text (see TRANSLATIONS.md); views/ holds the page bodies shared by English and the other languages
+middleware.ts           sets x-locale so the root layout can write <html lang>
   api/pinchpdf/trial/v1/{challenge,lookup,register,usage,telemetry}/route.ts    thin route files, no logic
   api/pinchpdf/trial/docs/…                           Swagger UI, spec, docs health
   api/pinchpdf/insights/v1/[tab]/route.ts             Insights JSON

@@ -3,26 +3,38 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { broadcastMenuOpen, subscribeMenuOpen } from './navMenuBus';
+import { localePath, type Locale } from './i18n/config';
+import { ui as uiEn } from './i18n/locales/en/ui';
+import type { UiMessages } from './i18n/types';
 
 export type MoreMenuItem = {
   label: string;
+  /** The page's own address, without a language prefix. */
   path: string;
+  /** Whether the page exists in every language. The legal pages are English only. */
+  translated: boolean;
 };
 
-const items: MoreMenuItem[] = [
-  { label: 'About', path: '/about' },
-  { label: 'Get Support', path: '/get-support' },
-  { label: 'Privacy Policy', path: '/privacy' },
-  { label: 'Terms of Service', path: '/terms' },
-];
+function menuItems(nav: UiMessages['nav']): MoreMenuItem[] {
+  return [
+    { label: nav.about, path: '/about', translated: true },
+    { label: nav.getSupport, path: '/get-support', translated: true },
+    { label: nav.privacy, path: '/privacy', translated: false },
+    { label: nav.terms, path: '/terms', translated: false },
+  ];
+}
 
 const MENU_ID = 'more';
 
 type MoreMenuProps = {
+  /** The current page, without a language prefix, for example '/about'. */
   activePath?: string;
+  locale?: Locale;
+  nav?: UiMessages['nav'];
 };
 
-export default function MoreMenu({ activePath }: MoreMenuProps) {
+export default function MoreMenu({ activePath, locale = 'en', nav = uiEn.nav }: MoreMenuProps) {
+  const items = menuItems(nav);
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -92,12 +104,12 @@ export default function MoreMenu({ activePath }: MoreMenuProps) {
           });
         }}
       >
-        More
+        {nav.more}
       </button>
-      <div className="nav-submenu" role="menu" aria-label="More">
+      <div className="nav-submenu" role="menu" aria-label={nav.more}>
         {items.map((item) => (
           <Link
-            href={item.path}
+            href={item.translated ? localePath(locale, item.path) : item.path}
             key={item.path}
             role="menuitem"
             aria-current={activePath === item.path ? 'page' : undefined}

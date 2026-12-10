@@ -3,92 +3,114 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { contactEmail, siteUrl } from '../company-data';
 import ContactPopup from '../ContactPopup';
+import LanguageMenu from '../LanguageMenu';
 import MoreMenu from '../MoreMenu';
 import ProductMenu from '../ProductMenu';
 import SiteFooter from '../SiteFooter';
+import { getPages, getUi } from '../i18n';
+import { alternateLanguages, fmt, localePath, ogLocales, type Locale } from '../i18n/config';
 import type { Product } from './data';
 import { products } from './data';
+import { localizeProduct } from './localize';
 import { jsonLd } from '../json-ld';
 
-function ProductVisual({ kind }: { kind: 'nodupe' | 'pdf' }) {
+function ProductVisual({ kind, locale }: { kind: 'nodupe' | 'pdf'; locale: Locale }) {
+  const visual = getPages(locale).product;
+
   if (kind === 'pdf') {
+    const v = visual.visualPdf;
     return (
-      <div className="product-visual pdf-visual" aria-label="PinchPDF workflow preview">
+      <div className="product-visual pdf-visual" aria-label={v.aria}>
         <div className="pdf-page before">
-          <span>Original</span>
+          <span>{v.original}</span>
           <div className="pdf-block tall" />
           <div className="pdf-line" />
           <div className="pdf-line short" />
         </div>
         <div className="pdf-page after">
-          <span>Optimized</span>
+          <span>{v.optimized}</span>
           <div className="pdf-block compact" />
           <div className="pdf-line" />
           <div className="pdf-line short" />
         </div>
         <div className="visual-caption">
-          <b>Preview first</b>
-          <p>Make the file smaller, inspect the result, then save.</p>
+          <b>{v.caption}</b>
+          <p>{v.captionText}</p>
         </div>
       </div>
     );
   }
 
+  const v = visual.visualNodupe;
+
   return (
-    <div className="product-visual nodupe-visual" aria-label="NoDupe compare workflow preview">
+    <div className="product-visual nodupe-visual" aria-label={v.aria}>
       <div className="folder-rail">
-        <span>Exact</span>
-        <span>Similar</span>
-        <span>Deep</span>
+        <span>{v.exact}</span>
+        <span>{v.similar}</span>
+        <span>{v.deep}</span>
       </div>
       <div className="dupe-results">
         <div className="result-row safe">
-          <span>Duplicate files</span>
-          <b>184 GB</b>
+          <span>{v.duplicates}</span>
+          <b>{v.duplicatesValue}</b>
         </div>
         <div className="result-row copy">
-          <span>Similar media</span>
-          <b>426 groups</b>
+          <span>{v.similarMedia}</span>
+          <b>{v.similarMediaValue}</b>
         </div>
         <div className="result-row review">
-          <span>Deep review</span>
-          <b>92 items</b>
+          <span>{v.deepReview}</span>
+          <b>{v.deepReviewValue}</b>
         </div>
       </div>
       <div className="visual-caption">
-        <b>Detection plus decision</b>
-        <p>Start with true duplicates, then explore similar and harder matches before cleanup.</p>
+        <b>{v.caption}</b>
+        <p>{v.captionText}</p>
       </div>
     </div>
   );
 }
 
-export function buildProductMetadata(product: Product): Metadata {
+export function buildProductMetadata(baseProduct: Product, locale: Locale = 'en'): Metadata {
+  const product = localizeProduct(baseProduct, locale);
+
   return {
     title: product.seoTitle,
     description: product.seoDescription,
-    keywords: product.keywords,
+    keywords: product.keywords.length ? product.keywords : undefined,
     alternates: {
       canonical: product.path,
+      languages: alternateLanguages(baseProduct.path),
     },
     openGraph: {
       title: product.seoTitle,
       description: product.seoDescription,
       url: product.path,
       siteName: 'Technowiz Solutions',
-      images: [product.icon],
+      locale: ogLocales[locale],
+      images: [{ url: product.socialImage, width: 512, height: 512, alt: `${product.name} icon` }],
       type: 'website',
     },
     twitter: {
       card: 'summary',
       title: product.seoTitle,
       description: product.seoDescription,
-      images: [product.icon],
+      images: [product.socialImage],
     },
   };
 }
 
-export function ProductMarketingPage({ product }: { product: Product }) {
+export function ProductMarketingPage({
+  product: baseProduct,
+  locale = 'en',
+}: {
+  product: Product;
+  locale?: Locale;
+}) {
+  const product = localizeProduct(baseProduct, locale);
+  const ui = getUi(locale);
+  const t = getPages(locale).product;
   const heroSlides = product.page.heroSlides ?? [
     {
       eyebrow: product.page.eyebrow,
@@ -96,16 +118,15 @@ export function ProductMarketingPage({ product }: { product: Product }) {
       copy: product.page.promise,
     },
   ];
+  const storeNote = fmt(t.storeNote, { link: '\u0000' }).split('\u0000');
   const primaryActionHref = product.page.scanModes ? '#scan-modes' : '#uses';
   const primaryActionLabel = product.page.scanModes
-    ? (product.page.scanModes.actionLabel ?? 'Compare scan modes')
-    : 'See use cases';
-  const productNavItems = products.map(({ slug, path, name, category }) => ({
-    slug,
-    path,
-    name,
-    category,
-  }));
+    ? (product.page.scanModes.actionLabel ?? t.defaultModesAction)
+    : t.seeUseCases;
+  const productNavItems = products.map((item) => {
+    const { slug, path, name, category } = localizeProduct(item, locale);
+    return { slug, path, name, category };
+  });
 
   const productStructuredData = {
     '@context': 'https://schema.org',
@@ -114,8 +135,9 @@ export function ProductMarketingPage({ product }: { product: Product }) {
     applicationCategory: product.category,
     operatingSystem: 'Windows',
     description: product.seoDescription,
-    image: `${siteUrl}${product.icon}`,
+    image: `${siteUrl}${product.socialImage}`,
     url: `${siteUrl}${product.path}`,
+    inLanguage: locale,
     publisher: {
       '@type': 'Organization',
       name: 'Technowiz Solutions',
@@ -137,7 +159,7 @@ export function ProductMarketingPage({ product }: { product: Product }) {
         dangerouslySetInnerHTML={{ __html: jsonLd(productStructuredData) }}
       />
       <header className="site-header">
-        <Link href="/" className="brand">
+        <Link href={localePath(locale, '/')} className="brand">
           <Image
             src="/technowiz-lockup.svg"
             alt="Technowiz Solutions"
@@ -146,12 +168,17 @@ export function ProductMarketingPage({ product }: { product: Product }) {
             priority
           />
         </Link>
-        <nav aria-label={`${product.name} navigation`}>
-          <Link href="/">Home</Link>
-          <Link href="/#services">Services</Link>
-          <ProductMenu items={productNavItems} activePath={product.path} />
-          <MoreMenu />
-          <ContactPopup triggerLabel="Contact" triggerClassName="nav-button" />
+        <nav aria-label={fmt(t.navAria, { name: product.name })}>
+          <Link href={localePath(locale, '/')}>{ui.nav.home}</Link>
+          <Link href={localePath(locale, '/#services')}>{ui.nav.services}</Link>
+          <ProductMenu items={productNavItems} activePath={product.path} label={ui.nav.products} />
+          <MoreMenu locale={locale} nav={ui.nav} />
+          <LanguageMenu locale={locale} path={baseProduct.path} label={ui.nav.language} />
+          <ContactPopup
+            triggerLabel={ui.nav.contact}
+            triggerClassName="nav-button"
+            labels={ui.contact}
+          />
         </nav>
       </header>
 
@@ -184,24 +211,30 @@ export function ProductMarketingPage({ product }: { product: Product }) {
           <div className="hero-actions">
             {product.store ? (
               <a className="button primary" href={product.store.url} rel="noopener">
-                Get it from Microsoft Store
+                {t.getFromStore}
               </a>
             ) : null}
             <a className={`button ${product.store ? 'secondary' : 'primary'}`} href={primaryActionHref}>
               {primaryActionLabel}
             </a>
-            <ContactPopup triggerLabel="Discuss this product" triggerClassName="button secondary" />
+            <ContactPopup
+              triggerLabel={t.discuss}
+              triggerClassName="button secondary"
+              labels={ui.contact}
+            />
           </div>
           {product.store ? (
             <p className="store-note">
-              On Windows? <a href={product.store.deepLink}>Open in the Microsoft Store app</a>
+              {storeNote[0]}
+              <a href={product.store.deepLink}>{t.openStoreApp}</a>
+              {storeNote[1]}
             </p>
           ) : null}
         </div>
-        <ProductVisual kind={product.visual} />
+        <ProductVisual kind={product.visual} locale={locale} />
       </section>
 
-      <section className="metric-strip" aria-label={`${product.name} product facts`}>
+      <section className="metric-strip" aria-label={fmt(t.factsAria, { name: product.name })}>
         {product.metrics.map((metric) => (
           <article key={metric.label}>
             <strong>{metric.value}</strong>
@@ -213,7 +246,7 @@ export function ProductMarketingPage({ product }: { product: Product }) {
       {product.page.scanModes ? (
         <section id="scan-modes" className="section-block scan-mode-section">
           <div className="section-heading">
-            <p className="eyebrow">{product.page.scanModes.eyebrow ?? 'Scan modes'}</p>
+            <p className="eyebrow">{product.page.scanModes.eyebrow ?? t.defaultModesEyebrow}</p>
             <h2>{product.page.scanModes.title}</h2>
             <p>{product.page.scanModes.intro}</p>
           </div>
@@ -232,12 +265,12 @@ export function ProductMarketingPage({ product }: { product: Product }) {
       <section className="section-block product-story-section">
         <div className="story-grid">
           <article>
-            <p className="eyebrow">The product</p>
+            <p className="eyebrow">{t.theProduct}</p>
             <h2>{product.page.marketTitle}</h2>
             <p>{product.page.marketCopy}</p>
           </article>
           <article className="story-emphasis">
-            <p className="eyebrow">Why Technowiz</p>
+            <p className="eyebrow">{t.whyTechnowiz}</p>
             <h2>{product.page.advantageTitle}</h2>
             <p>{product.page.advantageCopy}</p>
           </article>
@@ -246,8 +279,8 @@ export function ProductMarketingPage({ product }: { product: Product }) {
 
       <section id="uses" className="section-block use-case-section">
         <div className="section-heading">
-          <p className="eyebrow">Individual and business use</p>
-          <h2>Built for everyday users and serious operating needs</h2>
+          <p className="eyebrow">{t.useEyebrow}</p>
+          <h2>{t.useTitle}</h2>
         </div>
         <div className="use-case-grid">
           {[product.page.individualUse, product.page.businessUse].map((useCase) => (
@@ -266,8 +299,8 @@ export function ProductMarketingPage({ product }: { product: Product }) {
 
       <section className="section-block comparison-section">
         <div className="section-heading">
-          <p className="eyebrow">How it is better</p>
-          <h2>A clearer workflow than typical one-button tools</h2>
+          <p className="eyebrow">{t.betterEyebrow}</p>
+          <h2>{t.betterTitle}</h2>
           <p>{product.moat.detail}</p>
         </div>
         <div className="comparison-grid">
@@ -283,8 +316,8 @@ export function ProductMarketingPage({ product }: { product: Product }) {
 
       <section className="section-block coverage-section">
         <div className="section-heading">
-          <p className="eyebrow">What it covers</p>
-          <h2>Practical coverage for the jobs users actually have</h2>
+          <p className="eyebrow">{t.coversEyebrow}</p>
+          <h2>{t.coversTitle}</h2>
         </div>
         <div className="coverage-grid">
           {product.page.coverage.map((item) => (
@@ -298,8 +331,8 @@ export function ProductMarketingPage({ product }: { product: Product }) {
 
       <section id="workflow" className="section-block workflow-section">
         <div className="section-heading">
-          <p className="eyebrow">Workflow</p>
-          <h2>A clear path from review to result</h2>
+          <p className="eyebrow">{t.workflowEyebrow}</p>
+          <h2>{t.workflowTitle}</h2>
         </div>
         <div className="workflow-grid">
           {product.workflow.map((step) => (
@@ -314,8 +347,8 @@ export function ProductMarketingPage({ product }: { product: Product }) {
 
       <section className="section-block two-column">
         <div>
-          <p className="eyebrow">Trust proof</p>
-          <h2>Confidence built into the product</h2>
+          <p className="eyebrow">{t.proofEyebrow}</p>
+          <h2>{t.proofTitle}</h2>
           <ul className="proof-list">
             {product.proof.map((proof) => (
               <li key={proof}>{proof}</li>
@@ -323,8 +356,8 @@ export function ProductMarketingPage({ product }: { product: Product }) {
           </ul>
         </div>
         <div>
-          <p className="eyebrow">Best fit</p>
-          <h2>Who this is for</h2>
+          <p className="eyebrow">{t.fitEyebrow}</p>
+          <h2>{t.fitTitle}</h2>
           <ul className="proof-list">
             {product.audience.map((audience) => (
               <li key={audience}>{audience}</li>
@@ -361,13 +394,13 @@ export function ProductMarketingPage({ product }: { product: Product }) {
         <div className="final-cta-actions">
           {product.store ? (
             <a className="button primary" href={product.store.url} rel="noopener">
-              Get it from Microsoft Store
+              {t.getFromStore}
             </a>
           ) : null}
-          <ContactPopup triggerLabel="Discuss this product" />
+          <ContactPopup triggerLabel={t.discuss} labels={ui.contact} />
         </div>
       </section>
-      <SiteFooter />
+      <SiteFooter locale={locale} />
     </main>
   );
 }

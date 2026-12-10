@@ -5,6 +5,8 @@ export type Product = {
   category: string;
   platform: string;
   icon: string;
+  /** PNG used for link previews (Open Graph, X) and structured data. Social crawlers do not render SVG. */
+  socialImage: string;
   seoTitle: string;
   seoDescription: string;
   keywords: string[];
@@ -70,6 +72,7 @@ export const products: Product[] = [
     category: 'Duplicate file cleaner',
     platform: 'Windows desktop',
     icon: '/nodupe-n1c-light-bg.svg',
+    socialImage: '/nodupe-product-icon.png',
     seoTitle: 'NoDupe duplicate file cleaner for Windows',
     seoDescription:
       'NoDupe finds duplicate and similar files on Windows, merges folders with a plan you review first, and cleans with a Recycle Bin and undo safety net. Free trial.',
@@ -294,6 +297,7 @@ export const products: Product[] = [
     category: 'Local PDF optimizer',
     platform: 'Windows desktop',
     icon: '/pdf-compressor-p4e-light-bg.svg',
+    socialImage: '/pdf-compressor-product-icon.png',
     seoTitle: 'PinchPDF local PDF optimizer for Windows',
     seoDescription:
       'PinchPDF makes PDFs smaller on your own Windows PC, shows every page side by side before you save, and can aim for a file size you choose. Free trial.',

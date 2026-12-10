@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { siteUrl } from './company-data';
+import { defaultLocale, isLocale } from './i18n/config';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -80,13 +82,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // middleware.ts copies the language of a /de, /ja ... address into this header,
+  // because a root layout cannot see the route's own [locale] parameter.
+  const requested = (await headers()).get('x-locale') ?? '';
+  const lang = isLocale(requested) ? requested : defaultLocale;
+
   return (
-    <html lang="en">
+    <html lang={lang}>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
