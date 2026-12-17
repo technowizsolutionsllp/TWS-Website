@@ -159,7 +159,7 @@ export const productsText: ProductsMessages = {
         eyebrow: 'Loslegen',
         title: 'Kostenlos testen, dann eine Lizenz wählen',
         copy:
-          'NoDupe startet mit einer kostenlosen Testphase mit Scans in jedem Modus. Um weiter zu scannen, kaufen Sie eine Lizenz auf technowizsolutions.com.',
+          'NoDupe startet mit einer kostenlosen Testphase mit Scans in jedem Modus. Um weiter zu scannen, kaufen Sie eine Lizenz auf technowizsolutions.com. Die Microsoft-Store-Version ist kostenlos installierbar, und die Lizenz hält sie nach der Testphase am Laufen.',
         points: [
           'Die Testphase umfasst fünf Scans im Modus „Exakt“, drei im Modus „Ähnlich“ und einen im Modus „Tief“. Beim ersten Scan werden Name und E-Mail-Adresse einmalig abgefragt, und dieser eine Schritt braucht eine Internetverbindung.',
           'Eine Einzellizenz gilt für eine Person. Eine Geschäftslizenz gilt für eine Organisation und ergänzt ein exportierbares Audit-Protokoll von Löschungen und Wiederherstellungen.',

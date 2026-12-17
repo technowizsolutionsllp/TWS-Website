@@ -159,7 +159,7 @@ export const productsText: ProductsMessages = {
         eyebrow: 'Pour commencer',
         title: 'Essayez gratuitement, puis choisissez une licence',
         copy:
-          'NoDupe commence par un essai gratuit qui inclut des analyses dans tous les modes. Pour continuer à analyser, achetez une licence sur technowizsolutions.com.',
+          'NoDupe commence par un essai gratuit qui inclut des analyses dans tous les modes. Pour continuer à analyser, achetez une licence sur technowizsolutions.com. La version du Microsoft Store s’installe gratuitement, et la licence permet de continuer après l’essai.',
         points: [
           'L’essai comprend cinq analyses Exact, trois Similaire et une Approfondi. La première analyse demande une seule fois votre nom et votre adresse e-mail, et cette étape nécessite une connexion Internet.',
           'Une licence Individuelle est pour une personne. Une licence Entreprise est pour une organisation et ajoute un journal d’audit exportable des suppressions et restaurations.',
