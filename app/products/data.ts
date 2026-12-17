@@ -101,6 +101,10 @@ export const products: Product[] = [
       proofLabel: 'Exact, Similar, and Deep detection',
     },
     cta: 'Review NoDupe',
+    store: {
+      url: 'https://apps.microsoft.com/detail/9N99SWHGMPCZ',
+      deepLink: 'ms-windows-store://pdp/?productid=9N99SWHGMPCZ',
+    },
     metrics: [
       { label: 'Detection modes', value: 'Exact, Similar, Deep' },
       { label: 'Best for', value: 'Photos, media, documents, backups' },
@@ -246,7 +250,7 @@ export const products: Product[] = [
         eyebrow: 'Get started',
         title: 'Try it free, then choose a license',
         copy:
-          'NoDupe starts with a free trial that includes scans in every mode. To keep scanning, buy a license on technowizsolutions.com.',
+          'NoDupe starts with a free trial that includes scans in every mode. To keep scanning, buy a license on technowizsolutions.com. The Microsoft Store copy is free to install, and the license is what keeps it going after the trial.',
         points: [
           'The trial gives you five Exact, three Similar, and one Deep scan. The first scan asks for your name and email once, and that one step needs an internet connection.',
           'An Individual license is for one person. A Business license is for an organization and adds an exportable audit log of deletes and restores.',

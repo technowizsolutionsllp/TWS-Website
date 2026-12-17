@@ -159,7 +159,7 @@ export const productsText: ProductsMessages = {
         eyebrow: 'Per iniziare',
         title: 'Provalo gratis, poi scegli una licenza',
         copy:
-          'NoDupe parte con una prova gratuita che include scansioni in ogni modalità. Per continuare a eseguire scansioni, acquista una licenza su technowizsolutions.com.',
+          'NoDupe parte con una prova gratuita che include scansioni in ogni modalità. Per continuare a eseguire scansioni, acquista una licenza su technowizsolutions.com. La copia del Microsoft Store si installa gratis e la licenza è ciò che la fa funzionare dopo la prova.',
         points: [
           'La prova include cinque scansioni Esatto, tre Simile e una Approfondito. La prima scansione chiede una sola volta nome e indirizzo e-mail, e quel passaggio richiede una connessione a Internet.',
           'Una licenza Individuale è per una persona. Una licenza Business è per un’organizzazione e aggiunge un registro di controllo esportabile di eliminazioni e ripristini.',

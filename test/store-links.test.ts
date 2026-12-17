@@ -8,12 +8,14 @@ describe('Microsoft Store links', () => {
     expect(store?.deepLink).toBe('ms-windows-store://pdp/?productid=9MV4LC02DKKF');
   });
 
-  it('uses the same Store product id in both links', () => {
-    const store = getProduct('pinchpdf')?.store;
-    expect(store?.url.split('/').pop()).toBe(new URL(store?.deepLink ?? '').searchParams.get('productid'));
+  it('NoDupe links to its Store listing, as a web page and as a Store app deep link', () => {
+    const store = getProduct('nodupe')?.store;
+    expect(store?.url).toBe('https://apps.microsoft.com/detail/9N99SWHGMPCZ');
+    expect(store?.deepLink).toBe('ms-windows-store://pdp/?productid=9N99SWHGMPCZ');
   });
 
-  it('shows no Store button for a product without a listing yet', () => {
-    expect(getProduct('nodupe')?.store).toBeUndefined();
+  it.each(['pinchpdf', 'nodupe'])('%s uses the same Store product id in both links', (slug) => {
+    const store = getProduct(slug)?.store;
+    expect(store?.url.split('/').pop()).toBe(new URL(store?.deepLink ?? '').searchParams.get('productid'));
   });
 });
